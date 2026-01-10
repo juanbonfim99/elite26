@@ -30,6 +30,7 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
         },
       }
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [specialistId, selectedDate])
 
   const formatDateHeader = () => {

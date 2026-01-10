@@ -12,5 +12,9 @@ export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
+    detectSessionInUrl: true,
+    flowType: 'pkce',
+    // Evita conflitos com Web Locks API em dev mode
+    storageKey: 'elite26-auth',
   },
 })

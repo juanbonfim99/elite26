@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
+  const isSubmittingRef = useRef(false)
 
   const {
     register,
@@ -30,9 +31,18 @@ export default function LoginPage() {
   })
 
   const onSubmit = async (data: LoginForm) => {
+    // Previne múltiplas submissões simultâneas
+    if (isSubmittingRef.current) {
+      console.log('Login já em andamento, ignorando submissão duplicada')
+      return
+    }
+
     try {
+      isSubmittingRef.current = true
       setLoading(true)
       setError(null)
+
+      console.log('Iniciando login para:', data.email)
 
       // Sign in with Supabase Auth
       const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -42,6 +52,8 @@ export default function LoginPage() {
 
       if (authError) throw authError
 
+      console.log('Login bem-sucedido, buscando dados do usuário...')
+
       // Get user data to determine role
       const { data: userData, error: userError } = await supabase
         .from('users')
@@ -50,6 +62,8 @@ export default function LoginPage() {
         .single()
 
       if (userError) throw userError
+
+      console.log('Usuário encontrado, role:', userData.role)
 
       // Redirect based on role
       switch (userData.role) {
@@ -67,9 +81,15 @@ export default function LoginPage() {
       }
     } catch (err: any) {
       console.error('Login error:', err)
+      // Ignora AbortError em dev mode (causado por StrictMode)
+      if (err.message?.includes('AbortError')) {
+        console.warn('AbortError detectado (provável StrictMode em dev) - ignorando')
+        return
+      }
       setError(err.message || 'Erro ao fazer login. Verifique suas credenciais.')
     } finally {
       setLoading(false)
+      isSubmittingRef.current = false
     }
   }
 

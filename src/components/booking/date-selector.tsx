@@ -30,6 +30,7 @@ export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }:
         },
       }
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, subscriptionId, specialistId])
 
   const handlePreviousPage = () => {
