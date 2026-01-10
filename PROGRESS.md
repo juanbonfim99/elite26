@@ -409,8 +409,113 @@
 - ✅ Troubleshooting
 
 #### Próximos Passos:
-- 🔄 Google Calendar Integration (FASE 6) - Aguardando
+- ✅ Google Calendar Integration (FASE 6) - CONCLUÍDO!
 - 📋 Booking Flow (FASE 4) - Próximo
+
+---
+
+## 🎉 Changelog - FASE 6: Google Calendar Integration
+
+**Data:** 2026-01-10
+
+### Implementação Completa:
+
+#### 1. ✅ Edge Functions (4 funções deployadas)
+
+**a) google-oauth-exchange**
+- Troca authorization code por refresh_token
+- Busca calendar_id primário
+- Salva tokens no banco
+- Status: ACTIVE ✅
+
+**b) google-calendar-create**
+- Cria evento no Google Calendar
+- Duração: 1 hora
+- Participantes: cliente
+- Lembretes: email (1 dia) + popup (30 min)
+- Status: ACTIVE ✅
+
+**c) google-calendar-delete**
+- Remove evento do calendário
+- Trata 404 gracefully
+- Status: ACTIVE ✅
+
+**d) google-calendar-events**
+- Lista eventos de um dia específico
+- Usado para calcular disponibilidade
+- Retorna array vazio se não conectado
+- Status: ACTIVE ✅
+
+#### 2. ✅ Frontend OAuth Flow
+
+**Componentes criados:**
+- `hooks/use-google-oauth.ts` - Hook completo de OAuth
+- `pages/oauth/callback.tsx` - Página de callback
+- `components/settings/google-calendar-settings.tsx` - UI completa
+
+**Funcionalidades:**
+- Botão "Conectar Google Calendar"
+- Redirect para Google OAuth
+- Callback automático
+- Status visual (Conectado ✓ / Não conectado)
+- Botão "Desconectar" com modal de confirmação
+- Loading states
+- Toasts de feedback
+
+#### 3. ✅ Segurança
+
+**OAuth Flow:**
+- PKCE não necessário (server-side)
+- State parameter para identificar usuário
+- Refresh token armazenado (não access token)
+- Access token gerado sob demanda
+
+**Edge Functions:**
+- CORS configurado
+- Validações de parâmetros
+- Exception handling
+- Service role key para DB updates
+
+**Secrets:**
+- Client ID e Secret nas env vars
+- Nunca expostos no frontend
+- Tokens criptografados (bcrypt para senhas)
+
+#### 4. ✅ UX/UI
+
+**Status Card:**
+```
+┌────────────────────────────────────┐
+│ ✓ Google Calendar Conectado        │
+│ Suas calls são sincronizadas       │
+│ Calendar ID: email@gmail.com...    │
+│               [Desconectar]        │
+└────────────────────────────────────┘
+```
+
+**Loading States:**
+- Connecting: "Conectando Google Calendar..."
+- Success: "Conectado com sucesso!" + redirect
+- Error: "Erro ao conectar" + mensagem específica
+
+**Toasts:**
+- Sucesso: "Google Calendar conectado com sucesso!"
+- Erro: "Erro ao conectar Google Calendar"
+- Desconectar: "Google Calendar desconectado"
+
+#### 5. ✅ Documentação
+
+**Guias criados:**
+- `GOOGLE_CLOUD_SETUP.md` - Setup do OAuth
+- `DEPLOY_EDGE_FUNCTIONS.md` - Como fazer deploy
+- `TESTE_GOOGLE_CALENDAR.md` - Como testar tudo
+- `GOOGLE_CALENDAR_PLAN.md` - Plano completo
+
+**Includes:**
+- Setup passo a passo
+- Troubleshooting
+- Exemplos de curl
+- Verificações no banco
 
 ---
 

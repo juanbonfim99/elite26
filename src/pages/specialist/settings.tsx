@@ -64,7 +64,7 @@ export default function SpecialistSettingsPage() {
 
       {/* Tab Content */}
       {activeTab === 'profile' && <ProfileSettings user={user} />}
-      {activeTab === 'calendar' && <GoogleCalendarSettings />}
+      {activeTab === 'calendar' && <GoogleCalendarSettings user={user} />}
     </AppShell>
   )
 }

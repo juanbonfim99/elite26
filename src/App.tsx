@@ -5,6 +5,9 @@ import { Toaster } from 'sonner'
 // Auth pages
 import LoginPage from './pages/auth/login'
 
+// OAuth callback
+const OAuthCallback = lazy(() => import('./pages/oauth/callback'))
+
 // Client pages (lazy loaded)
 const ClientDashboard = lazy(() => import('./pages/client/dashboard'))
 const ClientCalls = lazy(() => import('./pages/client/calls'))
@@ -47,6 +50,7 @@ function App() {
         <Routes>
           {/* Public routes */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/oauth/callback" element={<OAuthCallback />} />
 
           {/* Client routes */}
           <Route path="/client" element={<ClientDashboard />} />
