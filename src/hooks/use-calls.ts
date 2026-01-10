@@ -30,8 +30,7 @@ export function useCalls(params?: UseCallsParams) {
             client:client_id(id, name, email, avatar_url),
             product:product_id(id, name, type)
           ),
-          specialist:specialist_id(id, name, email, whatsapp_number, avatar_url),
-          evaluation:call_evaluations(id, rating, comment, created_at)
+          specialist:specialist_id(id, name, email, whatsapp_number, avatar_url)
         `)
         .order('scheduled_at', { ascending: true })
 
@@ -167,7 +166,9 @@ export function useCreateCall() {
       console.log('🔄 Invalidando queries (calls + subscriptions)...')
       queryClient.invalidateQueries({ queryKey: ['calls'] })
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
-      console.log('✅ Queries invalidadas - UI deve atualizar remaining_calls')
+      // Força refetch imediato para garantir atualização na UI
+      queryClient.refetchQueries({ queryKey: ['subscriptions'] })
+      console.log('✅ Queries invalidadas e refetch forçado - UI deve atualizar remaining_calls')
     },
     onError: (error) => {
       console.error('💥 Erro no useCreateCall:', error)
@@ -263,7 +264,9 @@ export function useCancelCall() {
       console.log('🔄 Invalidando queries (calls + subscriptions)...')
       queryClient.invalidateQueries({ queryKey: ['calls'] })
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
-      console.log('✅ Queries invalidadas - UI deve atualizar remaining_calls')
+      // Força refetch imediato para garantir atualização na UI
+      queryClient.refetchQueries({ queryKey: ['subscriptions'] })
+      console.log('✅ Queries invalidadas e refetch forçado - UI deve atualizar remaining_calls')
     },
     onError: (error) => {
       console.error('💥 Erro no useCancelCall:', error)
@@ -385,6 +388,7 @@ export function useRescheduleCall() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calls'] })
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      queryClient.refetchQueries({ queryKey: ['calls'] })
     },
     onError: (error) => {
       console.error('💥 Erro no useRescheduleCall:', error)

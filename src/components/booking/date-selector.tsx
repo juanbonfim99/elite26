@@ -17,10 +17,19 @@ interface DateSelectorProps {
 
 export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }: DateSelectorProps) {
   const [currentPage, setCurrentPage] = useState(1)
+  const [cachedData, setCachedData] = useState<any>(null)
   const getDates = useAvailabilityDates()
 
   useEffect(() => {
-    getDates.mutate({ subscriptionId, specialistId, page: currentPage })
+    setCachedData(null) // Limpa cache antes de nova busca
+    getDates.mutate(
+      { subscriptionId, specialistId, page: currentPage },
+      {
+        onSuccess: (data) => {
+          setCachedData(data)
+        },
+      }
+    )
   }, [currentPage, subscriptionId, specialistId])
 
   const handlePreviousPage = () => {
@@ -41,19 +50,19 @@ export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }:
   }
 
   const getReasonMessage = () => {
-    if (!getDates.data?.reason) return null
+    if (!cachedData?.reason) return null
 
-    if (getDates.data.reason === 'first_call') {
+    if (cachedData.reason === 'first_call') {
       return {
         type: 'info' as const,
-        message: `Primeira call disponível a partir de ${formatDateLabel(getDates.data.minDate)}`,
+        message: `Primeira call disponível a partir de ${formatDateLabel(cachedData.minDate)}`,
       }
     }
 
-    if (getDates.data.reason === 'after_30_days') {
+    if (cachedData.reason === 'after_30_days') {
       return {
         type: 'info' as const,
-        message: `Próxima call disponível após período de 30 dias (a partir de ${formatDateLabel(getDates.data.minDate)})`,
+        message: `Próxima call disponível após período de 30 dias (a partir de ${formatDateLabel(cachedData.minDate)})`,
       }
     }
 
@@ -110,9 +119,9 @@ export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }:
         )}
 
         {/* Success: Lista de datas */}
-        {getDates.isSuccess && getDates.data.dates.length > 0 && (
+        {getDates.isSuccess && cachedData?.dates && cachedData.dates.length > 0 && (
           <div className="space-y-2">
-            {getDates.data.dates.map((dateInfo) => (
+            {cachedData.dates.map((dateInfo) => (
               <button
                 key={dateInfo.date}
                 onClick={() => onSelect(dateInfo.date)}
@@ -135,7 +144,7 @@ export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }:
         )}
 
         {/* Empty state */}
-        {getDates.isSuccess && getDates.data.dates.length === 0 && (
+        {getDates.isSuccess && cachedData?.dates && cachedData.dates.length === 0 && (
           <EmptyState
             icon={CalendarIcon}
             title="Nenhum horário disponível"

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -16,11 +16,20 @@ interface SlotPickerProps {
 }
 
 export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: SlotPickerProps) {
+  const [cachedSlots, setCachedSlots] = useState<any>(null)
   const getSlots = useAvailabilitySlots()
 
   useEffect(() => {
     console.log('🔄 [SlotPicker] useEffect disparado - carregando slots para:', selectedDate)
-    getSlots.mutate({ specialistId, date: selectedDate })
+    setCachedSlots(null) // Limpa cache antes de nova busca
+    getSlots.mutate(
+      { specialistId, date: selectedDate },
+      {
+        onSuccess: (data) => {
+          setCachedSlots(data)
+        },
+      }
+    )
   }, [specialistId, selectedDate])
 
   const formatDateHeader = () => {
@@ -124,7 +133,7 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
         )}
 
         {/* Success: Lista de slots */}
-        {getSlots.isSuccess && getSlots.data.allSlots.length > 0 && (
+        {getSlots.isSuccess && cachedSlots?.allSlots && cachedSlots.allSlots.length > 0 && (
           <>
             {/* Legenda */}
             <div className="flex items-center justify-center gap-6 pb-4 border-b">
@@ -139,7 +148,7 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
             </div>
 
             {(() => {
-              const periods = groupSlotsByPeriod(getSlots.data.allSlots)
+              const periods = groupSlotsByPeriod(cachedSlots.allSlots)
 
               return (
                 <>
@@ -151,8 +160,8 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
                       </h4>
                       {renderSlots(
                         periods.morning,
-                        getSlots.data.availableSlots,
-                        getSlots.data.occupiedSlots
+                        cachedSlots.availableSlots,
+                        cachedSlots.occupiedSlots
                       )}
                     </div>
                   )}
@@ -165,8 +174,8 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
                       </h4>
                       {renderSlots(
                         periods.afternoon,
-                        getSlots.data.availableSlots,
-                        getSlots.data.occupiedSlots
+                        cachedSlots.availableSlots,
+                        cachedSlots.occupiedSlots
                       )}
                     </div>
                   )}
@@ -179,8 +188,8 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
                       </h4>
                       {renderSlots(
                         periods.evening,
-                        getSlots.data.availableSlots,
-                        getSlots.data.occupiedSlots
+                        cachedSlots.availableSlots,
+                        cachedSlots.occupiedSlots
                       )}
                     </div>
                   )}
@@ -191,7 +200,7 @@ export function SlotPicker({ specialistId, selectedDate, onBack, onSelect }: Slo
         )}
 
         {/* Empty state */}
-        {getSlots.isSuccess && getSlots.data.allSlots.length === 0 && (
+        {getSlots.isSuccess && cachedSlots?.allSlots && cachedSlots.allSlots.length === 0 && (
           <EmptyState
             icon={Clock}
             title="Sem horários configurados"
