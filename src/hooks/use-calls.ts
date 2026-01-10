@@ -57,9 +57,10 @@ export function useCalls(params?: UseCallsParams) {
 
       // Filtrar por clientId se necessário (fazer no backend é mais eficiente)
       if (params?.clientId && data) {
-        data = data.filter(call => 
-          call.subscription?.client?.id === params.clientId
-        )
+        data = data.filter(call => {
+          const subscription = call.subscription as any
+          return subscription?.client?.id === params.clientId
+        })
       }
 
       if (error) throw error

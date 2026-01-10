@@ -3,7 +3,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatCard } from '@/components/shared/stat-card'
 import { EmptyState } from '@/components/shared/empty-state'
-import { Calendar, Users, CheckCircle, Star } from 'lucide-react'
+import { Calendar, CheckCircle, Star } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export default function SpecialistDashboard() {

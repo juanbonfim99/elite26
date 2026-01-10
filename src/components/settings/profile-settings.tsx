@@ -95,7 +95,7 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
 
   const onSubmitPassword = async (data: PasswordForm) => {
     try {
-      const result = await changePassword.mutateAsync({
+      await changePassword.mutateAsync({
         newPassword: data.newPassword,
       })
       

@@ -4,7 +4,6 @@ import {
   Calendar,
   Users,
   Star,
-  ClipboardList,
   Settings,
   UserCircle,
   Building2,

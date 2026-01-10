@@ -80,16 +80,6 @@ export function useUploadAvatar() {
   })
 }
 
-// Helper: Promise com timeout
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error('Timeout: operação demorou muito')), timeoutMs)
-    ),
-  ])
-}
-
 export function useChangePassword() {
   return useMutation({
     mutationFn: async ({ newPassword }: ChangePasswordData) => {
@@ -119,9 +109,10 @@ export function useChangePassword() {
           throw new Error('Erro ao alterar senha. Tente novamente.')
         }
         
-        // Verificar resposta da função
-        if (!data?.success) {
-          const errorMsg = data?.error || 'Erro desconhecido'
+        // Verificar resposta da função (data é Json, precisa type assertion)
+        const result = data as { success?: boolean; error?: string }
+        if (!result?.success) {
+          const errorMsg = result?.error || 'Erro desconhecido'
           console.error('❌ Função retornou erro:', errorMsg)
           
           if (errorMsg.includes('no m\u00ednimo 6')) {

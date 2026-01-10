@@ -18,8 +18,8 @@ export interface User {
   google_calendar_token: string | null
   google_calendar_id: string | null
   call_interval_minutes: number | null
-  created_at: string
-  updated_at: string
+  created_at: string | null
+  updated_at: string | null
 }
 
 export interface Product {

@@ -170,7 +170,7 @@ export default function SpecialistAvailabilityPage() {
       setSavedInterval(selectedInterval)
       
       // Recarregar os dados do user do banco
-      const { data: updatedUser, error } = await supabase
+      const { error } = await supabase
         .from('users')
         .select('*')
         .eq('id', user.id)
