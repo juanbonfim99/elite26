@@ -9,6 +9,7 @@ import {
   UserCircle,
   Building2,
   BarChart3,
+  CalendarClock,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types'
@@ -30,8 +31,8 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
     { label: 'Calls Hoje', href: '/specialist/calls', icon: Calendar },
     { label: 'Clientes', href: '/specialist/clients', icon: Users },
     { label: 'Avaliações', href: '/specialist/evaluations', icon: Star },
-    { label: 'Minha Agenda', href: '/specialist/availability', icon: ClipboardList },
-    { label: 'Perfil', href: '/specialist/profile', icon: UserCircle },
+    { label: 'Meus Horários', href: '/specialist/availability', icon: CalendarClock },
+    { label: 'Configurações', href: '/specialist/settings', icon: Settings },
   ],
   admin: [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },

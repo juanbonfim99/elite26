@@ -51,6 +51,17 @@ export function useAuth() {
     }
   }
 
+  const refetchUser = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.user) {
+        await fetchUserData(session.user)
+      }
+    } catch (error) {
+      console.error('Error refetching user:', error)
+    }
+  }
+
   const signOut = async () => {
     try {
       await supabase.auth.signOut()
@@ -61,5 +72,5 @@ export function useAuth() {
     }
   }
 
-  return { user, loading, signOut }
+  return { user, loading, signOut, refetchUser }
 }

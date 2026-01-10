@@ -17,6 +17,7 @@ const SpecialistCalls = lazy(() => import('./pages/specialist/calls'))
 const SpecialistClients = lazy(() => import('./pages/specialist/clients'))
 const SpecialistEvaluations = lazy(() => import('./pages/specialist/evaluations'))
 const SpecialistAvailability = lazy(() => import('./pages/specialist/availability'))
+const SpecialistSettings = lazy(() => import('./pages/specialist/settings'))
 const SpecialistProfile = lazy(() => import('./pages/specialist/profile'))
 
 // Admin pages (lazy loaded)
@@ -59,6 +60,7 @@ function App() {
           <Route path="/specialist/clients" element={<SpecialistClients />} />
           <Route path="/specialist/evaluations" element={<SpecialistEvaluations />} />
           <Route path="/specialist/availability" element={<SpecialistAvailability />} />
+          <Route path="/specialist/settings" element={<SpecialistSettings />} />
           <Route path="/specialist/profile" element={<SpecialistProfile />} />
 
           {/* Admin routes */}

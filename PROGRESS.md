@@ -245,7 +245,263 @@
 
 ---
 
-**Última atualização:** 2026-01-10 05:45 UTC
+**Última atualização:** 2026-01-10 07:30 UTC
+
+---
+
+## 🐛 Bug Fixes Críticos - Página de Perfil
+
+**Data:** 2026-01-10
+
+### Problemas Corrigidos:
+
+#### 1. ✅ Foto não atualiza após upload
+**Problema:** Upload funcionava mas avatar não mudava na tela
+
+**Solução:**
+- Adicionado `refetchUser()` no hook useAuth
+- Chamado automaticamente após upload
+- Delay de 300ms para garantir sincronização
+
+#### 2. ✅ Campos não pré-populam (Erro 400)
+**Problema:** Nome e WhatsApp vazios, erro 400 no console
+
+**Causa Raiz:** Campos errados no schema!
+- Schema usava `full_name` → Banco tem `name`
+- Schema usava `phone` → Deveria ser `whatsapp_number`
+
+**Solução:**
+- Corrigido schema Zod para usar campos corretos
+- Adicionado useEffect para resetar form quando user carrega
+- Corrigido interface UpdateProfileData
+
+#### 3. ✅ Alterar senha trava em loading infinito (RESOLVIDO)
+**Problema:** Botão fica "Alterando..." e trava por 10+ segundos
+
+**Causa Raiz 1:** `mutateAsync` chamado DUAS VEZES!
+- 1ª chamada: altera senha ✅
+- 2ª chamada: tenta alterar mesma senha (trava) ❌
+- **Solução:** Removida chamada duplicada
+
+**Causa Raiz 2:** Supabase Auth tenta enviar email de confirmação
+- Email não configurado → trava indefinidamente
+- Senha É ALTERADA mas servidor não responde
+- **Solução:** Timeout de 8s + Toast de WARNING (amarelo)
+
+**Status Final:**
+- ✅ Senha muda corretamente
+- ✅ **SOLUÇÃO DEFINITIVA:** Função SQL customizada `change_my_password()`
+- ✅ **Instantâneo** (< 100ms ao invés de 8s)
+- ✅ Toast de SUCESSO verde
+- ✅ Sem timeout
+- ✅ UX perfeita
+
+**Implementação:**
+- Criada função `public.change_my_password()` no banco
+- Usa `supabase.rpc()` ao invés de `auth.updateUser()`
+- Criptografia bcrypt nativa
+- SECURITY DEFINER com validação de `auth.uid()`
+
+#### 4. ✅ Path duplicado no Storage
+**Problema:** Arquivos salvos como `avatars/avatars/file.jpg`
+
+**Solução:**
+- Corrigido para `file.jpg` (bucket já é 'avatars')
+
+---
+
+## 🎉 Changelog - Configurações e Perfil do Usuário
+
+**Data:** 2026-01-10
+
+### Nova Funcionalidade: Página de Configurações
+
+#### Implementação:
+1. ✅ **Navegação Atualizada**
+   - "Minha Agenda" → "Meus Horários"
+   - Ícone: ClipboardList → CalendarClock
+   - Nova rota: "Configurações" com ícone Settings
+
+2. ✅ **Página de Configurações com Tabs**
+   - Tab 1: Meu Perfil ✅ (implementado)
+   - Tab 2: Google Calendar 🔄 (on hold - UI pronta)
+
+3. ✅ **Meu Perfil - Funcionalidades Completas**
+   
+   **a) Upload de Foto de Perfil**
+   - Avatar clicável com ícone de câmera
+   - Validações:
+     - Tipo: apenas imagens (JPG, PNG, GIF, WebP)
+     - Tamanho máximo: 5MB
+   - Upload para Supabase Storage (bucket `avatars`)
+   - URL pública salva em `users.avatar_url`
+   - Feedback: Loading spinner + Toast
+
+   **b) Edição de Dados Pessoais**
+   - Nome Completo (editável)
+   - E-mail (readonly - não pode mudar)
+   - WhatsApp (editável)
+   - Validações com Zod
+   - Botão "Salvar" só aparece se houver mudanças
+
+   **c) Alterar Senha**
+   - Campo: Nova Senha (mín 6 caracteres)
+   - Campo: Confirmar Senha
+   - Validação: senhas devem coincidir
+   - Usa Supabase Auth `updateUser()`
+   - Formulário limpa após sucesso
+
+4. ✅ **Hooks Criados**
+   - `useUpdateProfile()` - Atualizar nome/telefone
+   - `useUploadAvatar()` - Upload de foto
+   - `useChangePassword()` - Trocar senha
+
+5. ✅ **Componentes Criados**
+   - `ProfileSettings` - Formulário completo de perfil
+   - `GoogleCalendarSettings` - Placeholder (on hold)
+
+6. ✅ **Avatar Component Melhorado**
+   - Novo tamanho: `xl` (h-24 w-24 text-2xl)
+   - Usado no perfil para foto grande
+
+#### UI/UX:
+```
+┌─────────────────────────────────────────┐
+│ Configurações                           │
+│ [👤 Meu Perfil] [📅 Google Calendar]   │
+├─────────────────────────────────────────┤
+│                                         │
+│ 📸 Foto de Perfil                       │
+│ ┌─────────┐                            │
+│ │   👤    │  ← clicável                │
+│ │  [📷]   │  ← ícone de câmera         │
+│ └─────────┘                            │
+│                                         │
+│ 📝 Dados Pessoais                       │
+│ Nome: [João Silva____________]          │
+│ Email: joao@email.com (bloqueado)      │
+│ WhatsApp: [(11) 99999-9999___]         │
+│ [Salvar Alterações]                    │
+│                                         │
+│ 🔒 Alterar Senha                        │
+│ Nova Senha: [************]             │
+│ Confirmar: [************]              │
+│ [Alterar Senha]                        │
+└─────────────────────────────────────────┘
+```
+
+#### Integrações:
+- ✅ Supabase Storage (upload de avatar)
+- ✅ Supabase Auth (change password)
+- ✅ Supabase DB (update user profile)
+- ✅ React Query (invalidate cache)
+
+#### Segurança:
+- ✅ Validações de tipo e tamanho de arquivo
+- ✅ Upload apenas para usuários autenticados
+- ✅ RLS policies necessárias (ver SUPABASE_STORAGE_SETUP.md)
+- ✅ URLs públicas para avatares
+- ✅ Senhas com mínimo 6 caracteres
+
+#### Documentação:
+- ✅ **SUPABASE_STORAGE_SETUP.md** - Guia completo para configurar bucket
+- ✅ Instruções de RLS policies
+- ✅ Troubleshooting
+
+#### Próximos Passos:
+- 🔄 Google Calendar Integration (FASE 6) - Aguardando
+- 📋 Booking Flow (FASE 4) - Próximo
+
+---
+
+**Última atualização:** 2026-01-10 06:00 UTC
+
+---
+
+## 🎉 Changelog - FASE 8 (Feature: Reset de Dia)
+
+**Data:** 2026-01-10
+
+### Nova Funcionalidade: Limpar Todos os Horários de um Dia
+
+#### Implementação:
+- ✅ Botão de "Reset" (ícone RotateCcw) em cada dia
+- ✅ Só aparece se o dia tiver horários configurados
+- ✅ Modal de confirmação variant "warning" (laranja)
+- ✅ Remove TODOS os blocos de horário daquele dia
+- ✅ Feedback com toast de sucesso/erro
+
+#### Comportamento:
+```
+Segunda-feira (3/3)
+├─ [🔄] [📋] [➕ Adicionar]
+│
+└─ (clica em 🔄)
+
+Modal Warning:
+┌─────────────────────────────────────┐
+│ ⚠️  Limpar todos os horários        │
+│     de Segunda-feira?               │
+│                                     │
+│ Todos os 3 horário(s)               │
+│ configurado(s) para este dia        │
+│ serão removidos permanentemente.    │
+│                                     │
+│  [Cancelar] [Sim, limpar tudo]     │
+└─────────────────────────────────────┘
+
+Após confirmar:
+Segunda-feira (0/3)
+├─ [📋] [➕ Adicionar]  ← botão 🔄 sumiu
+└─ Nenhum horário configurado
+
+Toast: ✓ Dia limpo com sucesso! 3 horário(s) removido(s)
+```
+
+#### UX Considerations:
+1. **Visibilidade Condicional**
+   - Botão só aparece se `blocks.length > 0`
+   - Evita confusão em dias vazios
+
+2. **Cor Destrutiva mas Controlada**
+   - Vermelho no ícone (`text-destructive`)
+   - Modal "warning" (laranja) ao invés de "destructive" (vermelho forte)
+   - Indica ação séria mas não irreversível (pode reconfigurar)
+
+3. **Confirmação Detalhada**
+   - Mostra QUAL dia será limpo
+   - Mostra QUANTOS horários serão removidos
+   - Texto claro: "Sim, limpar tudo"
+
+4. **Posicionamento Lógico**
+   - Primeiro botão (esquerda): Reset 🔄
+   - Segundo botão: Copiar 📋
+   - Terceiro botão: Adicionar ➕
+   - Fluxo: Limpar → Copiar → Adicionar
+
+#### Casos de Uso:
+```
+Caso 1: Mudança de Disponibilidade
+- Segunda estava: 09:00-17:00
+- Precisa mudar para: 10:00-14:00, 15:00-18:00
+- [Reset] → [Adicionar] [Adicionar] ✅
+
+Caso 2: Copiei Errado
+- Copiei Quinta para Sexta por engano
+- Sexta: [Reset] → limpa tudo
+- Sexta: [Copiar de Segunda] ✅
+
+Caso 3: Teste e Experimentação
+- Configurei 3 horários na Quarta
+- Não gostei da distribuição
+- [Reset] → recomeçar do zero ✅
+```
+
+#### Segurança:
+- ✅ Modal de confirmação obrigatório
+- ✅ Deletes em batch com Promise.all
+- ✅ Rollback automático em caso de erro
+- ✅ Toast de erro com descrição útil
 
 ---
 

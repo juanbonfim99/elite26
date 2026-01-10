@@ -5,9 +5,11 @@ import {
   Users,
   Star,
   ClipboardList,
+  Settings,
   UserCircle,
   Building2,
   BarChart3,
+  CalendarClock,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types'
@@ -27,8 +29,8 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
   specialist: [
     { label: 'Dashboard', href: '/specialist', icon: LayoutDashboard },
     { label: 'Calls', href: '/specialist/calls', icon: Calendar },
-    { label: 'Clientes', href: '/specialist/clients', icon: Users },
-    { label: 'Agenda', href: '/specialist/availability', icon: ClipboardList },
+    { label: 'Horários', href: '/specialist/availability', icon: CalendarClock },
+    { label: 'Config', href: '/specialist/settings', icon: Settings },
   ],
   admin: [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
