@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Calendar,
   Users,
+  Star,
   Settings,
   UserCircle,
   Building2,
@@ -21,20 +22,23 @@ interface NavItem {
 const navigationByRole: Record<UserRole, NavItem[]> = {
   client: [
     { label: 'Dashboard', href: '/client', icon: LayoutDashboard },
-    { label: 'Calls', href: '/client/calls', icon: Calendar },
+    { label: 'Minhas Calls', href: '/client/calls', icon: Calendar },
     { label: 'Perfil', href: '/client/profile', icon: UserCircle },
   ],
   specialist: [
     { label: 'Dashboard', href: '/specialist', icon: LayoutDashboard },
-    { label: 'Calls', href: '/specialist/calls', icon: Calendar },
-    { label: 'Horários', href: '/specialist/availability', icon: CalendarClock },
-    { label: 'Config', href: '/specialist/settings', icon: Settings },
+    { label: 'Calls Hoje', href: '/specialist/calls', icon: Calendar },
+    { label: 'Clientes', href: '/specialist/clients', icon: Users },
+    { label: 'Avaliações', href: '/specialist/evaluations', icon: Star },
+    { label: 'Meus Horários', href: '/specialist/availability', icon: CalendarClock },
+    { label: 'Configurações', href: '/specialist/settings', icon: Settings },
   ],
   admin: [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Clientes', href: '/admin/clients', icon: Users },
     { label: 'Especialistas', href: '/admin/specialists', icon: Building2 },
     { label: 'Métricas', href: '/admin/metrics', icon: BarChart3 },
+    { label: 'Configurações', href: '/admin/settings', icon: Settings },
   ],
 }
 
