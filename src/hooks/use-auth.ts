@@ -7,6 +7,7 @@ import type { User as SupabaseUser } from '@supabase/supabase-js'
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [updateTrigger, setUpdateTrigger] = useState(0)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -32,11 +33,23 @@ export function useAuth() {
       setLoading(false)
     })
 
-    return () => subscription.unsubscribe()
+    // Listen for manual update events
+    const handleAvatarUpdate = () => {
+      console.log('🔔 Evento avatar-updated recebido, forçando atualização...')
+      setUpdateTrigger(prev => prev + 1)
+    }
+
+    window.addEventListener('avatar-updated', handleAvatarUpdate)
+
+    return () => {
+      subscription.unsubscribe()
+      window.removeEventListener('avatar-updated', handleAvatarUpdate)
+    }
   }, [])
 
   const fetchUserData = async (authUser: SupabaseUser) => {
     try {
+      console.log('🔍 Buscando dados do usuário...')
       const { data, error } = await supabase
         .from('users')
         .select('*')
@@ -44,7 +57,10 @@ export function useAuth() {
         .single()
 
       if (error) throw error
-      setUser(data)
+
+      console.log('✅ Dados recebidos:', data)
+      // Forçar atualização criando novo objeto para quebrar referência
+      setUser({ ...data })
     } catch (error) {
       console.error('Error fetching user data:', error)
       setUser(null)
@@ -53,9 +69,12 @@ export function useAuth() {
 
   const refetchUser = async () => {
     try {
+      console.log('🔄 refetchUser chamado...')
       const { data: { session } } = await supabase.auth.getSession()
       if (session?.user) {
         await fetchUserData(session.user)
+        // Força um re-render adicional
+        setUpdateTrigger(prev => prev + 1)
       }
     } catch (error) {
       console.error('Error refetching user:', error)

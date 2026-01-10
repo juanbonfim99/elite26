@@ -15,6 +15,8 @@ import type { User } from '@/types'
 
 const profileSchema = z.object({
   name: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
+  company_name: z.string().optional().or(z.literal('')),
+  phone: z.string().min(10, 'Telefone inválido').optional().or(z.literal('')),
   whatsapp_number: z.string().min(10, 'Telefone inválido').optional().or(z.literal('')),
 })
 
@@ -51,6 +53,8 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       name: user?.name || '',
+      company_name: user?.company_name || '',
+      phone: user?.phone || '',
       whatsapp_number: user?.whatsapp_number || '',
     },
   })
@@ -69,6 +73,8 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
     if (user) {
       resetProfileForm({
         name: user.name || '',
+        company_name: user.company_name || '',
+        phone: user.phone || '',
         whatsapp_number: user.whatsapp_number || '',
       })
     }
@@ -80,11 +86,14 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
         userId: user.id,
         ...data,
       })
-      
-      // Refetch user data
-      await refetchUser()
-      
+
       toast.success('Perfil atualizado com sucesso!')
+
+      // Aguarda um pouco para garantir que tudo foi salvo
+      await new Promise(resolve => setTimeout(resolve, 300))
+
+      // Hard reload da página para forçar atualização de tudo
+      window.location.reload()
     } catch (error) {
       console.error('Error updating profile:', error)
       toast.error('Erro ao atualizar perfil', {
@@ -141,23 +150,25 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
 
     setIsUploadingAvatar(true)
     try {
-      await uploadAvatar.mutateAsync({
+      const updatedUser = await uploadAvatar.mutateAsync({
         userId: user.id,
         file,
       })
-      
+
+      console.log('🖼️ Avatar atualizado, nova URL:', updatedUser.avatar_url)
+
       toast.success('Foto atualizada com sucesso!')
-      
-      // Refetch user data para atualizar avatar na UI
-      setTimeout(async () => {
-        await refetchUser()
-      }, 300)
+
+      // Aguarda um pouco para garantir que tudo foi salvo
+      await new Promise(resolve => setTimeout(resolve, 500))
+
+      // Hard reload da página para forçar atualização de tudo
+      window.location.reload()
     } catch (error) {
       console.error('Error uploading avatar:', error)
       toast.error('Erro ao fazer upload da foto', {
         description: 'Tente novamente em alguns instantes',
       })
-    } finally {
       setIsUploadingAvatar(false)
     }
   }
@@ -237,6 +248,20 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="company_name">Nome da Empresa (opcional)</Label>
+              <Input
+                id="company_name"
+                {...registerProfile('company_name')}
+                placeholder="Nome da sua empresa"
+              />
+              {profileErrors.company_name && (
+                <p className="text-sm text-destructive">
+                  {profileErrors.company_name.message}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input
                 id="email"
@@ -248,6 +273,20 @@ export function ProfileSettings({ user }: ProfileSettingsProps) {
               <p className="text-xs text-muted-foreground">
                 O e-mail não pode ser alterado
               </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="phone">Telefone</Label>
+              <Input
+                id="phone"
+                {...registerProfile('phone')}
+                placeholder="(00) 0000-0000"
+              />
+              {profileErrors.phone && (
+                <p className="text-sm text-destructive">
+                  {profileErrors.phone.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

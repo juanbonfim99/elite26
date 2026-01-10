@@ -1,8 +1,8 @@
 import { useAuth } from '@/hooks/use-auth'
+import { useNavigate } from 'react-router-dom'
 import { AppShell } from '@/components/layout/app-shell'
 import { PageHeader } from '@/components/shared/page-header'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useNavigate } from 'react-router-dom'
+import { ProfileSettings } from '@/components/settings/profile-settings'
 
 export default function ClientProfilePage() {
   const { user, loading } = useAuth()
@@ -26,35 +26,12 @@ export default function ClientProfilePage() {
 
   return (
     <AppShell role="client">
-      <PageHeader title="Meu Perfil" description="Gerencie suas informações pessoais" />
+      <PageHeader
+        title="Meu Perfil"
+        description="Gerencie suas informações pessoais e configurações"
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Informações Pessoais</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Nome</p>
-            <p className="text-base">{user.name}</p>
-          </div>
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Email</p>
-            <p className="text-base">{user.email}</p>
-          </div>
-          {user.phone && (
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Telefone</p>
-              <p className="text-base">{user.phone}</p>
-            </div>
-          )}
-          <div>
-            <p className="text-sm font-medium text-muted-foreground">Tipo de Conta</p>
-            <p className="text-base">Cliente</p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* TODO: Implementar edição de perfil */}
+      <ProfileSettings user={user} />
     </AppShell>
   )
 }

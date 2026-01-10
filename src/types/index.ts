@@ -11,6 +11,7 @@ export interface User {
   name: string
   email: string
   phone: string | null
+  company_name: string | null
   avatar_url: string | null
   role: UserRole
   whatsapp_number: string | null

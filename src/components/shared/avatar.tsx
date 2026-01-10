@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { cn } from '@/lib/utils'
 
 interface AvatarProps {
@@ -26,10 +27,22 @@ function getInitials(name: string): string {
 export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
   const sizeClass = sizeClasses[size]
 
-  if (src) {
+  // Gerar timestamp único a cada vez que src mudar
+  // Remove qualquer cache buster antigo e adiciona um novo
+  const srcWithCacheBuster = useMemo(() => {
+    if (!src) return null
+
+    // Remove timestamp antigo se existir
+    const cleanSrc = src.split('?')[0]
+    const timestamp = Date.now()
+
+    return `${cleanSrc}?t=${timestamp}`
+  }, [src])
+
+  if (srcWithCacheBuster) {
     return (
       <img
-        src={src}
+        src={srcWithCacheBuster}
         alt={name}
         className={cn(
           'rounded-full object-cover ring-2 ring-background',

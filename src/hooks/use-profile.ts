@@ -5,6 +5,8 @@ import type { User } from '@/types'
 interface UpdateProfileData {
   userId: string
   name?: string
+  company_name?: string
+  phone?: string
   whatsapp_number?: string
 }
 
@@ -22,6 +24,8 @@ export function useUpdateProfile() {
 
   return useMutation({
     mutationFn: async ({ userId, ...data }: UpdateProfileData) => {
+      console.log('📝 Atualizando perfil com:', data)
+
       const { data: result, error } = await supabase
         .from('users')
         .update(data)
@@ -29,10 +33,16 @@ export function useUpdateProfile() {
         .select()
         .single()
 
-      if (error) throw error
+      if (error) {
+        console.error('❌ Erro ao atualizar perfil:', error)
+        throw error
+      }
+
+      console.log('✅ Perfil atualizado:', result)
       return result as User
     },
     onSuccess: () => {
+      console.log('🔄 Invalidando cache do usuário...')
       // Forçar refetch dos dados do usuário
       queryClient.invalidateQueries({ queryKey: ['user'] })
     },
@@ -44,26 +54,57 @@ export function useUploadAvatar() {
 
   return useMutation({
     mutationFn: async ({ userId, file }: UploadAvatarData) => {
-      // 1. Upload do arquivo para o storage
+      console.log('📸 Iniciando upload de avatar...')
+
+      // 1. Deletar avatar antigo se existir
+      try {
+        const { data: currentUser } = await supabase
+          .from('users')
+          .select('avatar_url')
+          .eq('id', userId)
+          .single()
+
+        if (currentUser?.avatar_url) {
+          // Extrair filename da URL antiga
+          const oldFileName = currentUser.avatar_url.split('/').pop()?.split('?')[0]
+          if (oldFileName) {
+            console.log('🗑️ Deletando avatar antigo:', oldFileName)
+            await supabase.storage.from('avatars').remove([oldFileName])
+          }
+        }
+      } catch (error) {
+        console.warn('⚠️ Não foi possível deletar avatar antigo:', error)
+      }
+
+      // 2. Upload do novo arquivo
       const fileExt = file.name.split('.').pop()
       const fileName = `${userId}-${Date.now()}.${fileExt}`
-      const filePath = fileName // Não incluir 'avatars/' pois o bucket já é 'avatars'
+      const filePath = fileName
+
+      console.log('📤 Fazendo upload:', filePath)
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true,
+          cacheControl: '0', // Sem cache para evitar problemas
+          upsert: false, // Sempre criar novo arquivo
         })
 
-      if (uploadError) throw uploadError
+      if (uploadError) {
+        console.error('❌ Erro no upload:', uploadError)
+        throw uploadError
+      }
 
-      // 2. Obter URL pública
+      console.log('✅ Upload concluído:', filePath)
+
+      // 3. Obter URL pública
       const { data: { publicUrl } } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath)
 
-      // 3. Atualizar user com a nova URL
+      console.log('🔗 URL pública gerada:', publicUrl)
+
+      // 4. Atualizar user com a nova URL
       const { data: result, error: updateError } = await supabase
         .from('users')
         .update({ avatar_url: publicUrl })
@@ -71,10 +112,16 @@ export function useUploadAvatar() {
         .select()
         .single()
 
-      if (updateError) throw updateError
+      if (updateError) {
+        console.error('❌ Erro ao atualizar avatar_url:', updateError)
+        throw updateError
+      }
+
+      console.log('✅ Avatar atualizado no banco com nova URL:', result.avatar_url)
       return result as User
     },
     onSuccess: () => {
+      console.log('🔄 Invalidando cache do usuário após upload...')
       queryClient.invalidateQueries({ queryKey: ['user'] })
     },
   })
