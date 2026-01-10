@@ -29,6 +29,8 @@ export interface Product {
   total_calls: number
   description: string | null
   is_active: boolean
+  days_between_calls: number // Dias mínimos entre uma call e outra
+  availability_window_days: number // Dias de antecedência que pode agendar
   created_at: string
 }
 
@@ -59,6 +61,7 @@ export interface Call {
   is_client_participating: boolean
   scheduled_at: string
   google_event_id: string | null
+  meet_link: string | null
   status: CallStatus
   topic: string | null
   client_notes: string | null
@@ -86,8 +89,8 @@ export interface SpecialistAvailability {
   day_of_week: DayOfWeek
   start_time: string
   end_time: string
-  is_available: boolean
-  created_at: string
+  is_available: boolean | null
+  created_at: string | null
 }
 
 export interface SpecialistSubstitute {

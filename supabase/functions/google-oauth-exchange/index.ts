@@ -59,25 +59,10 @@ serve(async (req) => {
     const tokens = await tokenResponse.json()
     console.log('✅ [2/4] Tokens recebidos')
 
-    // Buscar calendar ID primário
-    console.log('📅 [3/4] Buscando calendar ID...')
-    const calendarResponse = await fetch(
-      'https://www.googleapis.com/calendar/v3/users/me/calendarList/primary',
-      {
-        headers: {
-          Authorization: `Bearer ${tokens.access_token}`,
-        },
-      }
-    )
-
-    if (!calendarResponse.ok) {
-      const error = await calendarResponse.text()
-      console.error('❌ Erro ao buscar calendar:', error)
-      throw new Error(`Failed to fetch calendar: ${error}`)
-    }
-
-    const calendar = await calendarResponse.json()
-    console.log('✅ Calendar ID:', calendar.id)
+    // Usar "primary" diretamente (não buscar)
+    console.log('📅 [3/4] Usando calendário primário...')
+    const calendarId = 'primary'
+    console.log('✅ Calendar ID:', calendarId)
 
     // Salvar no banco
     console.log('💾 [4/4] Salvando no banco...')
@@ -89,7 +74,7 @@ serve(async (req) => {
       .from('users')
       .update({
         google_calendar_token: tokens.refresh_token,
-        google_calendar_id: calendar.id,
+        google_calendar_id: calendarId,
       })
       .eq('id', userId)
 
@@ -104,7 +89,7 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         message: 'Google Calendar conectado com sucesso',
-        calendarId: calendar.id,
+        calendarId: calendarId,
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

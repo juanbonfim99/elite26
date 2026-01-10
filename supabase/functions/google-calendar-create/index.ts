@@ -8,6 +8,7 @@ const corsHeaders = {
 
 interface RequestBody {
   specialistId: string
+  specialistName: string // NOVO: Nome do especialista
   scheduledAt: string // ISO date string
   clientEmail: string
   clientName: string
@@ -45,9 +46,9 @@ serve(async (req) => {
   }
 
   try {
-    const { specialistId, scheduledAt, clientEmail, clientName, topic } = await req.json() as RequestBody
+    const { specialistId, specialistName, scheduledAt, clientEmail, clientName, topic } = await req.json() as RequestBody
 
-    if (!specialistId || !scheduledAt || !clientEmail || !clientName) {
+    if (!specialistId || !specialistName || !scheduledAt || !clientEmail || !clientName) {
       throw new Error('Missing required parameters')
     }
 
@@ -76,14 +77,14 @@ serve(async (req) => {
     console.log('🔑 [2/3] Getting access token...')
     const accessToken = await getAccessToken(specialist.google_calendar_token)
 
-    // Calcular horários (call de 1 hora)
+    // Calcular horários (call de 1h - 60 minutos)
     const startDate = new Date(scheduledAt)
-    const endDate = new Date(startDate.getTime() + 60 * 60 * 1000) // +1 hora
+    const endDate = new Date(startDate.getTime() + 60 * 60 * 1000) // +1h
 
     // Criar evento no Google Calendar
     console.log('📅 [3/3] Creating calendar event...')
     const event = {
-      summary: `Call - ${clientName}`,
+      summary: `Consultoria Adapta: ${specialistName} + ${clientName}`,
       description: topic || 'Consultoria agendada via Meet Elite',
       start: {
         dateTime: startDate.toISOString(),
@@ -96,6 +97,14 @@ serve(async (req) => {
       attendees: [
         { email: clientEmail },
       ],
+      conferenceData: {
+        createRequest: {
+          requestId: `meet-${Date.now()}-${Math.random().toString(36).substring(7)}`,
+          conferenceSolutionKey: {
+            type: 'hangoutsMeet'
+          }
+        }
+      },
       reminders: {
         useDefault: false,
         overrides: [
@@ -106,7 +115,7 @@ serve(async (req) => {
     }
 
     const calendarResponse = await fetch(
-      `https://www.googleapis.com/calendar/v3/calendars/${specialist.google_calendar_id}/events`,
+      `https://www.googleapis.com/calendar/v3/calendars/${specialist.google_calendar_id}/events?conferenceDataVersion=1`,
       {
         method: 'POST',
         headers: {
@@ -125,12 +134,19 @@ serve(async (req) => {
 
     const createdEvent = await calendarResponse.json()
     console.log('✅ Event created:', createdEvent.id)
+    
+    // Extrair hangoutLink (Meet link)
+    const hangoutLink = createdEvent.hangoutLink || null
+    if (hangoutLink) {
+      console.log('🎥 Meet link generated:', hangoutLink)
+    }
 
     return new Response(
       JSON.stringify({
         success: true,
         eventId: createdEvent.id,
         htmlLink: createdEvent.htmlLink,
+        hangoutLink: hangoutLink,
       }),
       {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

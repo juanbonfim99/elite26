@@ -1,30 +1,125 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import type { SpecialistAvailability, DayOfWeek } from '@/types'
+import type { DayOfWeek } from '@/types'
+
+interface AvailabilityDatesParams {
+  subscriptionId: string
+  specialistId: string
+  page: number
+}
+
+interface AvailabilityDatesResponse {
+  dates: Array<{
+    date: string // YYYY-MM-DD
+    slotsCount: number
+  }>
+  totalPages: number
+  currentPage: number
+  minDate: string
+  reason: 'no_restriction' | 'first_call' | 'after_30_days'
+}
+
+interface AvailabilitySlotsParams {
+  specialistId: string
+  date: string // YYYY-MM-DD
+}
+
+interface AvailabilitySlotsResponse {
+  allSlots: string[]
+  availableSlots: string[]
+  occupiedSlots: string[]
+}
+
+/**
+ * Hook para buscar datas disponíveis (com paginação)
+ * Considera regra Elite: 30 dias + 21 dias de disponibilidade
+ */
+export function useAvailabilityDates() {
+  return useMutation({
+    mutationFn: async (params: AvailabilityDatesParams) => {
+      console.log('📅 Buscando datas disponíveis...', params)
+
+      const { data, error } = await supabase.functions.invoke('availability-dates', {
+        body: params,
+      })
+
+      if (error) {
+        console.error('❌ Erro ao buscar datas:', error)
+        throw error
+      }
+
+      if (!data.success) {
+        console.error('❌ Edge Function retornou erro:', data.error)
+        throw new Error(data.error || 'Erro ao buscar datas disponíveis')
+      }
+
+      console.log(`✅ ${data.dates.length} datas encontradas (página ${params.page}/3)`)
+      
+      if (data.reason === 'first_call') {
+        console.log('ℹ️ Primeira call - disponível a partir de:', data.minDate)
+      } else if (data.reason === 'after_30_days') {
+        console.log('ℹ️ Próxima call após período de 30 dias - disponível a partir de:', data.minDate)
+      }
+
+      return data as AvailabilityDatesResponse
+    },
+  })
+}
+
+/**
+ * Hook para buscar slots de um dia específico
+ * Retorna TODOS os slots (disponíveis + ocupados) para UI
+ */
+export function useAvailabilitySlots() {
+  return useMutation({
+    mutationFn: async (params: AvailabilitySlotsParams) => {
+      console.log('⏰ [useAvailabilitySlots] Buscando slots do dia:', params.date)
+      const startTime = Date.now()
+
+      // Criar promise com timeout de 30 segundos
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Timeout: A busca de horários demorou muito. Tente novamente.')), 30000)
+      })
+
+      const fetchPromise = supabase.functions.invoke('availability-slots', {
+        body: params,
+      })
+
+      try {
+        const { data, error } = await Promise.race([fetchPromise, timeoutPromise]) as any
+
+        const duration = Date.now() - startTime
+        console.log(`⏱️ [useAvailabilitySlots] Tempo de resposta: ${duration}ms`)
+
+        if (error) {
+          console.error('❌ [useAvailabilitySlots] Erro ao buscar slots:', error)
+          throw new Error('Não foi possível carregar os horários. Verifique sua conexão e tente novamente.')
+        }
+
+        if (!data || !data.success) {
+          console.error('❌ [useAvailabilitySlots] Edge Function retornou erro:', data?.error)
+          throw new Error(data?.error || 'Erro ao buscar horários disponíveis.')
+        }
+
+        console.log(`✅ [useAvailabilitySlots] ${data.availableSlots?.length || 0}/${data.allSlots?.length || 0} slots disponíveis`)
+
+        return data as AvailabilitySlotsResponse
+      } catch (error: any) {
+        console.error('💥 [useAvailabilitySlots] Exceção capturada:', error)
+        throw new Error(error.message || 'Erro inesperado ao buscar horários.')
+      }
+    },
+    retry: 2, // Tentar até 2 vezes
+    retryDelay: 1000, // 1 segundo entre tentativas
+  })
+}
+
+// ========================================
+// Hooks para Specialist Availability Management
+// ========================================
 
 interface UseAvailabilityParams {
   specialistId?: string
-}
-
-export function useAvailability(params?: UseAvailabilityParams) {
-  return useQuery({
-    queryKey: ['availability', params?.specialistId],
-    queryFn: async () => {
-      if (!params?.specialistId) return []
-
-      const { data, error } = await supabase
-        .from('specialist_availability')
-        .select('*')
-        .eq('specialist_id', params.specialistId)
-        .eq('is_available', true)
-        .order('day_of_week', { ascending: true })
-        .order('start_time', { ascending: true })
-
-      if (error) throw error
-      return data as SpecialistAvailability[]
-    },
-    enabled: !!params?.specialistId,
-  })
 }
 
 interface CreateAvailabilityData {
@@ -34,6 +129,38 @@ interface CreateAvailabilityData {
   end_time: string
 }
 
+interface DeleteAvailabilityData {
+  id: string
+  specialistId: string
+}
+
+/**
+ * Hook para buscar availability do especialista
+ */
+export function useAvailability(params?: UseAvailabilityParams) {
+  return useQuery({
+    queryKey: ['specialist_availability', params?.specialistId],
+    queryFn: async () => {
+      if (!params?.specialistId) return []
+
+      const { data, error } = await supabase
+        .from('specialist_availability')
+        .select('*')
+        .eq('specialist_id', params.specialistId)
+        .eq('is_available', true)
+        .order('day_of_week')
+        .order('start_time')
+
+      if (error) throw error
+      return data
+    },
+    enabled: !!params?.specialistId,
+  })
+}
+
+/**
+ * Hook para criar bloco de disponibilidade
+ */
 export function useCreateAvailability() {
   const queryClient = useQueryClient()
 
@@ -41,7 +168,7 @@ export function useCreateAvailability() {
     mutationFn: async (data: CreateAvailabilityData) => {
       const { data: result, error } = await supabase
         .from('specialist_availability')
-        .insert([data])
+        .insert(data)
         .select()
         .single()
 
@@ -49,51 +176,40 @@ export function useCreateAvailability() {
       return result
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['availability', variables.specialist_id] })
+      queryClient.invalidateQueries({
+        queryKey: ['specialist_availability', variables.specialist_id],
+      })
     },
   })
 }
 
-export function useUpdateAvailability() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async ({ id, ...data }: Partial<SpecialistAvailability> & { id: string }) => {
-      const { data: result, error } = await supabase
-        .from('specialist_availability')
-        .update(data)
-        .eq('id', id)
-        .select()
-        .single()
-
-      if (error) throw error
-      return result
-    },
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ['availability', result.specialist_id] })
-    },
-  })
-}
-
+/**
+ * Hook para deletar bloco de disponibilidade
+ */
 export function useDeleteAvailability() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, specialistId }: { id: string; specialistId: string }) => {
+    mutationFn: async (data: DeleteAvailabilityData) => {
       const { error } = await supabase
         .from('specialist_availability')
         .delete()
-        .eq('id', id)
+        .eq('id', data.id)
+        .eq('specialist_id', data.specialistId)
 
       if (error) throw error
-      return { id, specialistId }
     },
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['availability', data.specialistId] })
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ['specialist_availability', variables.specialistId],
+      })
     },
   })
 }
 
+/**
+ * Hook para atualizar intervalo entre calls
+ */
 export function useUpdateCallInterval() {
   return useMutation({
     mutationFn: async ({ userId, interval }: { userId: string; interval: number }) => {

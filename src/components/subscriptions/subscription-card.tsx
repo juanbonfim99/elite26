@@ -21,7 +21,7 @@ export function SubscriptionCard({ subscription }: SubscriptionCardProps) {
   }
 
   const handleScheduleCall = () => {
-    navigate('/client/schedule', { state: { subscriptionId: subscription.id } })
+    navigate(`/client/schedule?subscriptionId=${subscription.id}`)
   }
 
   const remainingPercentage = (subscription.remaining_calls / subscription.total_calls) * 100

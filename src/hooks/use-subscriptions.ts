@@ -12,6 +12,8 @@ export function useSubscriptions(params?: UseSubscriptionsParams) {
   return useQuery({
     queryKey: ['subscriptions', params],
     queryFn: async () => {
+      console.log('🔄 [useSubscriptions] Fetching subscriptions...', params)
+      
       let query = supabase
         .from('subscriptions')
         .select(`
@@ -37,10 +39,25 @@ export function useSubscriptions(params?: UseSubscriptionsParams) {
 
       const { data, error } = await query
 
-      if (error) throw error
+      if (error) {
+        console.error('❌ [useSubscriptions] Error:', error)
+        throw error
+      }
+      
+      console.log('✅ [useSubscriptions] Fetched', data?.length, 'subscriptions')
+      if (data && data.length > 0) {
+        console.log('📊 First subscription:', {
+          id: data[0].id,
+          remaining_calls: data[0].remaining_calls,
+          total_calls: data[0].total_calls,
+          calls_utilizadas: data[0].total_calls - data[0].remaining_calls
+        })
+      }
       
       return data as unknown as Subscription[]
     },
     enabled: !!params?.clientId || !!params?.specialistId,
+    staleTime: 0, // Sempre considerar stale para refetch imediato
+    gcTime: 5 * 60 * 1000, // 5 minutos de cache
   })
 }

@@ -409,8 +409,9 @@
 - ✅ Troubleshooting
 
 #### Próximos Passos:
-- ✅ Google Calendar Integration (FASE 6) - CONCLUÍDO!
-- 📋 Booking Flow (FASE 4) - Próximo
+- ✅ Google Calendar Integration (FASE 6) - CONCLUÍDO! 
+- ✅ Booking Flow (FASE 4) - CONCLUÍDO! ✅
+- 📋 Specialist Calls Management (FASE 7) - Próximo
 
 ---
 
@@ -516,6 +517,50 @@
 - Troubleshooting
 - Exemplos de curl
 - Verificações no banco
+
+#### 6. ✅ Integração com Sistema de Calls
+
+**Hooks criados:**
+- `use-google-calendar.ts` - Hooks baixo nível para Edge Functions
+- `use-calls.ts` - **ATUALIZADO** com `useCreateCall` e `useCancelCall`
+
+**Funcionalidades:**
+```typescript
+// Criar call (sincronização automática)
+const createCall = useCreateCall()
+await createCall.mutateAsync({
+  subscription_id,
+  specialist_id,
+  scheduled_at,
+  participant_name,
+  participant_email,
+  is_client_participating,
+  topic,
+})
+// ✅ Cria call no banco
+// ✅ Cria evento no Google Calendar (se conectado)
+// ✅ Salva google_event_id
+
+// Cancelar call (sincronização automática)
+const cancelCall = useCancelCall()
+await cancelCall.mutateAsync({
+  callId,
+  specialistId,
+  googleEventId,
+})
+// ✅ Atualiza status para 'cancelled'
+// ✅ Deleta evento do Google Calendar (se existir)
+```
+
+**Graceful Degradation:**
+- Call SEMPRE é criada no banco (independente do calendário)
+- Erros de sincronização não bloqueiam operações
+- Logs informativos no console
+- Sistema continua funcionando se Google API falhar
+
+**Documentação:**
+- `GOOGLE_CALENDAR_INTEGRATION.md` - Arquitetura completa
+- `TEST_GOOGLE_CALENDAR_CALLS.md` - Guia de testes end-to-end
 
 ---
 
