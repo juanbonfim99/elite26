@@ -1,6 +1,7 @@
-import { LogOut, User } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '@/hooks/use-auth'
 import { Button } from '@/components/ui/button'
+import { Avatar } from '@/components/shared/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,17 +28,28 @@ export function Header() {
         {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="relative">
-              <User className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="relative rounded-full">
+              <Avatar
+                src={user?.avatar_url}
+                name={user?.name || 'Usuário'}
+                size="sm"
+              />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>
-              <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">{user?.name || 'Usuário'}</p>
-                <p className="text-xs leading-none text-muted-foreground">
-                  {user?.email || ''}
-                </p>
+              <div className="flex items-center gap-2">
+                <Avatar
+                  src={user?.avatar_url}
+                  name={user?.name || 'Usuário'}
+                  size="sm"
+                />
+                <div className="flex flex-col space-y-1">
+                  <p className="text-sm font-medium leading-none">{user?.name || 'Usuário'}</p>
+                  <p className="text-xs leading-none text-muted-foreground">
+                    {user?.email || ''}
+                  </p>
+                </div>
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

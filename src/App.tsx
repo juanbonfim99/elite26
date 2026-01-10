@@ -1,17 +1,30 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
+import { Toaster } from 'sonner'
 
 // Auth pages
 import LoginPage from './pages/auth/login'
 
 // Client pages (lazy loaded)
 const ClientDashboard = lazy(() => import('./pages/client/dashboard'))
+const ClientCalls = lazy(() => import('./pages/client/calls'))
+const ClientProfile = lazy(() => import('./pages/client/profile'))
+const ClientSchedule = lazy(() => import('./pages/client/schedule'))
 
 // Specialist pages (lazy loaded)
 const SpecialistDashboard = lazy(() => import('./pages/specialist/dashboard'))
+const SpecialistCalls = lazy(() => import('./pages/specialist/calls'))
+const SpecialistClients = lazy(() => import('./pages/specialist/clients'))
+const SpecialistEvaluations = lazy(() => import('./pages/specialist/evaluations'))
+const SpecialistAvailability = lazy(() => import('./pages/specialist/availability'))
+const SpecialistProfile = lazy(() => import('./pages/specialist/profile'))
 
 // Admin pages (lazy loaded)
 const AdminDashboard = lazy(() => import('./pages/admin/dashboard'))
+const AdminClients = lazy(() => import('./pages/admin/clients'))
+const AdminSpecialists = lazy(() => import('./pages/admin/specialists'))
+const AdminMetrics = lazy(() => import('./pages/admin/metrics'))
+const AdminSettings = lazy(() => import('./pages/admin/settings'))
 
 // Loading fallback
 function LoadingScreen() {
@@ -28,6 +41,7 @@ function LoadingScreen() {
 function App() {
   return (
     <BrowserRouter>
+      <Toaster position="top-right" richColors />
       <Suspense fallback={<LoadingScreen />}>
         <Routes>
           {/* Public routes */}
@@ -35,12 +49,24 @@ function App() {
 
           {/* Client routes */}
           <Route path="/client" element={<ClientDashboard />} />
+          <Route path="/client/calls" element={<ClientCalls />} />
+          <Route path="/client/profile" element={<ClientProfile />} />
+          <Route path="/client/schedule" element={<ClientSchedule />} />
 
           {/* Specialist routes */}
           <Route path="/specialist" element={<SpecialistDashboard />} />
+          <Route path="/specialist/calls" element={<SpecialistCalls />} />
+          <Route path="/specialist/clients" element={<SpecialistClients />} />
+          <Route path="/specialist/evaluations" element={<SpecialistEvaluations />} />
+          <Route path="/specialist/availability" element={<SpecialistAvailability />} />
+          <Route path="/specialist/profile" element={<SpecialistProfile />} />
 
           {/* Admin routes */}
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/clients" element={<AdminClients />} />
+          <Route path="/admin/specialists" element={<AdminSpecialists />} />
+          <Route path="/admin/metrics" element={<AdminMetrics />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
 
           {/* Default redirect */}
           <Route path="/" element={<Navigate to="/login" replace />} />

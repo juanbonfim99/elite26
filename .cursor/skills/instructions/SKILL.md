@@ -848,6 +848,69 @@ const { data } = useQuery({
 
 ---
 
+## 🔔 NOTIFICAÇÕES E FEEDBACK
+
+### **Sistema de Toasts (Sonner)**
+
+**SEMPRE use toasts para feedback de ações:**
+
+```tsx
+import { toast } from 'sonner'
+
+// Sucesso
+toast.success('Título', {
+  description: 'Descrição opcional'
+})
+
+// Erro
+toast.error('Erro ao salvar', {
+  description: 'Tente novamente'
+})
+
+// Info
+toast.info('Informação importante')
+
+// Warning
+toast.warning('Atenção!')
+```
+
+---
+
+### **Modais de Confirmação (ConfirmModal)**
+
+**Use ConfirmModal para ações destrutivas ou importantes:**
+
+```tsx
+import { ConfirmModal } from '@/components/shared/confirm-modal'
+
+const [modalOpen, setModalOpen] = useState(false)
+
+<ConfirmModal
+  open={modalOpen}
+  onOpenChange={setModalOpen}
+  onConfirm={handleDelete}
+  variant="destructive" // ou 'info', 'success', 'warning'
+  title="Remover item?"
+  description="Esta ação não pode ser desfeita."
+  confirmText="Remover"
+  cancelText="Cancelar"
+/>
+```
+
+**Variants disponíveis:**
+- `destructive` - Ações perigosas (deletar, remover) - Vermelho
+- `warning` - Avisos importantes - Laranja
+- `info` - Informações gerais - Azul
+- `success` - Confirmações positivas - Verde
+
+**Quando usar:**
+- ✅ Deletar/remover dados
+- ✅ Cancelar ações importantes
+- ✅ Confirmar mudanças significativas
+- ❌ Não use para ações simples/reversíveis
+
+---
+
 ## ✅ CHECKLIST DE VALIDAÇÃO
 
 **Antes de entregar cada componente, verificar:**
@@ -886,6 +949,12 @@ const { data } = useQuery({
 - [ ] Testado em mobile (375px)?
 - [ ] Testado em desktop (1280px)?
 - [ ] Sem scroll horizontal?
+
+### **FEEDBACK DO USUÁRIO**
+- [ ] Ações destrutivas usam ConfirmModal?
+- [ ] Sucessos mostram toast.success?
+- [ ] Erros mostram toast.error?
+- [ ] Loading states implementados?
 
 ---
 

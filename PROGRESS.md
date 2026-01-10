@@ -1,6 +1,6 @@
 # 📊 Progresso do Projeto Meet Elite
 
-**Status Atual:** ✅ **FASE 0-2 COMPLETAS** (Aproximadamente 3h de 12h planejadas)
+**Status Atual:** ✅ **FASE 0-3 e FASE 8 COMPLETAS** (Aproximadamente 6h de 12h planejadas)
 
 ---
 
@@ -73,16 +73,23 @@
 
 ## 🚧 Próximas Fases
 
-### FASE 3: Cliente - Dashboard (1.5h) 🔄
+### FASE 3: Cliente - Dashboard (1.5h) ✅
 
 **Objetivo:** Cliente vê subscriptions e próximas calls
 
-- [ ] Hook useSubscriptions (buscar subscriptions do cliente)
-- [ ] Hook useCalls (buscar calls do cliente)
-- [ ] SubscriptionCard (exibir assinatura com calls restantes)
-- [ ] CallCard (variant="client") (exibir call com detalhes)
-- [ ] Integrar dados reais no ClientDashboard
-- [ ] Botão WhatsApp funcionando (link para wa.me)
+- [x] Hook useSubscriptions (buscar subscriptions do cliente)
+- [x] Hook useCalls (buscar calls do cliente)
+- [x] SubscriptionCard (exibir assinatura com calls restantes)
+- [x] CallCard (variant="client") (exibir call com detalhes)
+- [x] CallStatusBadge (badge de status visual)
+- [x] Integrar dados reais no ClientDashboard
+- [x] Botão WhatsApp funcionando (link para wa.me)
+- [x] Página de listagem de calls (/client/calls)
+- [x] Página de perfil (/client/profile)
+- [x] Página placeholder para agendar (/client/schedule)
+- [x] Páginas placeholder para Specialist (calls, clients, evaluations, availability, profile)
+- [x] Páginas placeholder para Admin (clients, specialists, metrics, settings)
+- [x] Todas as rotas funcionando (sem mais redirecionamento para login)
 
 ### FASE 4: Cliente - Booking Flow (3h) ⚠️ CRÍTICO
 
@@ -138,15 +145,19 @@
 - [ ] CallCard (variant="specialist")
 - [ ] Ações: "Marcar Concluída" "No-Show" "Ver Detalhes"
 
-### FASE 8: Especialista - Configurar Disponibilidade (1.5h)
+### FASE 8: Especialista - Configurar Disponibilidade (1.5h) ✅
 
 **Objetivo:** Especialista configura horários de trabalho
 
-- [ ] Página availability.tsx
-- [ ] DaySchedule (lista blocos de horário por dia)
-- [ ] TimeBlockForm (adicionar/editar bloco de horário)
-- [ ] Configuração de intervalo entre calls (15/30/45min)
-- [ ] CRUD completo de specialist_availability
+- [x] Página availability.tsx (completa e funcional)
+- [x] DaySchedule (lista blocos de horário por dia)
+- [x] TimeBlockForm (modal para adicionar bloco de horário)
+- [x] Configuração de intervalo entre calls (15/30/45min)
+- [x] CRUD completo de specialist_availability (hooks + mutations)
+- [x] RadioGroup component (shadcn/ui)
+- [x] Select component (shadcn/ui)
+- [x] Dialog component (shadcn/ui)
+- [x] Interface responsiva e mobile-first
 
 ### FASE 9: Admin - Criar Clientes/Especialistas (1h)
 
@@ -179,15 +190,15 @@
 | 0.5 | Banco de Dados | - | ~1h | ✅ |
 | 1 | Layout Base | 1h | ~1h | ✅ |
 | 2 | Auth | 1h | ~1h | ✅ |
-| 3 | Cliente - Dashboard | 1.5h | - | 🔄 |
+| 3 | Cliente - Dashboard | 1.5h | ~1.5h | ✅ |
 | 4 | Cliente - Booking Flow | 3h | - | 🚧 |
 | 5 | Edge Functions | 2h | - | 🚧 |
 | 6 | Google Calendar | 2h | - | 🚧 |
 | 7 | Especialista - Dashboard | 1h | - | 🚧 |
-| 8 | Especialista - Disponibilidade | 1.5h | - | 🚧 |
+| 8 | Especialista - Disponibilidade | 1.5h | ~1.5h | ✅ |
 | 9 | Admin - CRUD | 1h | - | 🚧 |
 | 10 | Polimento | 1h | - | 🚧 |
-| **TOTAL** | **MVP Completo** | **12h** | **~3h** | **25%** |
+| **TOTAL** | **MVP Completo** | **12h** | **~6h** | **50%** |
 
 ---
 
@@ -234,4 +245,217 @@
 
 ---
 
-**Última atualização:** 2026-01-10 02:15 UTC
+**Última atualização:** 2026-01-10 05:45 UTC
+
+---
+
+## 🎉 Changelog - FASE 8 (Feature: Copiar Horários)
+
+**Data:** 2026-01-10
+
+### Nova Funcionalidade: Copiar Disponibilidade Entre Dias
+
+#### Implementação:
+- ✅ Botão de "Copiar" (ícone Copy) em cada dia
+- ✅ Dropdown mostra apenas dias que JÁ têm horários configurados
+- ✅ Exclui o próprio dia da lista de opções
+- ✅ Copia TODOS os blocos do dia de origem para o dia de destino
+- ✅ Validação de limite: não permite copiar se ultrapassar 3 horários
+
+#### Comportamento:
+```
+Segunda-feira (2/3)
+├─ 09:00 - 12:00
+└─ 14:00 - 18:00
+
+Terça-feira (0/3)
+├─ [📋 Copiar ▼] [➕ Adicionar]
+│   └─ Copiar de Segunda-feira
+│   └─ Copiar de Quinta-feira
+└─ (clica em "Copiar de Segunda-feira")
+
+Terça-feira (2/3) ← Atualiza instantaneamente!
+├─ 09:00 - 12:00 ✨ copiado
+├─ 14:00 - 18:00 ✨ copiado
+└─ Toast: "Horários copiados! 2 horário(s) copiado(s)"
+```
+
+#### UX Considerations:
+1. **Validação Inteligente**
+   - Se tenho 2 horários e tento copiar 2 de outro dia → BLOQUEIA (ultrapassaria 3)
+   - Toast explica: "Você já tem 2 horário(s). Copiar 2 ultrapassaria o limite de 3."
+
+2. **Feedback Visual**
+   - Toast de sucesso com contador: "2 horário(s) copiado(s)"
+   - UI atualiza imediatamente (React Query refetch)
+
+3. **Dropdown Dinâmico**
+   - Só aparece se existir pelo menos 1 outro dia configurado
+   - Lista atualiza conforme dias são configurados
+
+#### Benefícios:
+- ⚡ Economiza tempo configurando dias repetidos
+- 🎯 Padrão comum: mesma disponibilidade Seg-Sex
+- ✅ Fácil ajustar depois se necessário
+- 🛡️ Validações previnem erros
+
+---
+
+## 🎉 Changelog - FASE 8 (Correções Críticas)
+
+**Data:** 2026-01-10
+
+### Bug Fix: Intervalo entre Calls não Salvava
+
+#### Problema Identificado:
+1. ❌ Intervalo não persistia no banco (voltava para 30min)
+2. ❌ Botão "Salvar" desaparecia ao selecionar 45min
+3. ❌ UI não atualizava imediatamente após salvar
+
+#### Causa Raiz:
+- `useAuth` não usa React Query, então `invalidateQueries(['user'])` não funcionava
+- Estado local `selectedInterval` não sincronizava com `user.call_interval_minutes`
+- Comparação `selectedInterval !== user.call_interval_minutes` falhava após mutação
+
+#### Solução Implementada:
+1. ✅ **Sincronização com useEffect**
+   ```tsx
+   useEffect(() => {
+     if (user?.call_interval_minutes) {
+       const intervalStr = user.call_interval_minutes.toString()
+       setSelectedInterval(intervalStr)
+       setSavedInterval(intervalStr)
+     }
+   }, [user?.call_interval_minutes])
+   ```
+
+2. ✅ **Estado Local de Comparação**
+   - Adicionado `savedInterval` para controlar visibilidade do botão
+   - Comparação agora: `selectedInterval !== savedInterval`
+
+3. ✅ **Atualização Imediata da UI**
+   ```tsx
+   // Após sucesso da mutação:
+   setSavedInterval(selectedInterval) // UI atualiza IMEDIATAMENTE
+   // Depois refetch do banco para confirmar
+   ```
+
+4. ✅ **Refetch Explícito do User**
+   - Após salvar, recarrega dados do banco via `supabase.from('users').select()`
+   - Garante persistência real dos dados
+
+#### Resultado:
+- ✅ Intervalo salva corretamente no banco
+- ✅ Botão "Salvar" aparece/desaparece corretamente
+- ✅ UI atualiza instantaneamente após sucesso
+- ✅ Toast de confirmação aparece
+- ✅ Sincronização perfeita entre UI e banco
+
+---
+
+## 🎉 Changelog - FASE 8 (Melhorias UX)
+
+**Data:** 2026-01-10
+
+### Sistema de Notificações e Modais Implementado:
+
+#### Componentes Criados:
+- ✅ **ConfirmModal** - Modal de confirmação com 4 variants (destructive, warning, info, success)
+- ✅ **AlertDialog** (shadcn/ui) - Primitivo do Radix UI
+- ✅ **Toaster** (Sonner) - Sistema de notificações toast
+
+#### Melhorias na Disponibilidade:
+1. ✅ **Validação de Sobreposição**
+   - Horários disponíveis calculados dinamicamente
+   - Não permite adicionar horários que se sobrepõem
+   - Select de fim mostra apenas horários válidos
+
+2. ✅ **Limite de 3 Horários por Dia**
+   - Máximo de 3 blocos por dia
+   - Contador visual (1/3, 2/3, 3/3)
+   - Toast de erro ao tentar exceder limite
+
+3. ✅ **Modal de Confirmação para Deletar**
+   - Substituiu alert() por modal visual
+   - Variant "destructive" com ícone vermelho
+   - Descrição clara da ação
+
+4. ✅ **Feedback Visual Completo**
+   - Toast de sucesso ao adicionar horário
+   - Toast de sucesso ao remover horário
+   - Toast de sucesso ao atualizar intervalo
+   - Toast de erro em todas as falhas
+   - Descrições úteis em todos os toasts
+
+#### Documentação:
+- ✅ **NOTIFICATIONS_GUIDE.md** - Guia completo de uso
+- ✅ Instruções atualizadas em **SKILL.md**
+- ✅ Exemplos práticos de uso
+- ✅ Boas práticas documentadas
+
+---
+
+## 🎉 Changelog - FASE 3
+
+**Data:** 2026-01-10
+
+### O que foi implementado:
+
+#### Hooks de Dados
+- ✅ `useSubscriptions` - Hook React Query para buscar subscriptions com filtros
+- ✅ `useCalls` - Hook React Query para buscar calls com filtros e joins
+
+#### Componentes de Subscription
+- ✅ `SubscriptionCard` - Card completo com:
+  - Nome do produto e descrição
+  - Badge de calls restantes (cores dinâmicas)
+  - Barra de progresso visual
+  - Especialista associado
+  - Botão de agendar call
+  - Botão WhatsApp (abre wa.me)
+
+#### Componentes de Call
+- ✅ `CallStatusBadge` - Badge visual para status com cores semânticas
+- ✅ `CallCard` - Card universal com variants (client/specialist/admin):
+  - Status e horário
+  - Data formatada (ptBR)
+  - Participante
+  - Especialista (para cliente/admin)
+  - Cliente (para specialist/admin)
+  - Assunto
+  - Avaliação (se existir)
+  - Menu de ações (reagendar, cancelar, avaliar)
+
+#### Páginas Cliente
+- ✅ Dashboard atualizado com dados reais
+- ✅ Página de listagem de calls (/client/calls)
+- ✅ Página de perfil (/client/profile)
+- ✅ Página placeholder para agendar (/client/schedule)
+
+#### Páginas Specialist (Placeholders)
+- ✅ /specialist/calls
+- ✅ /specialist/clients
+- ✅ /specialist/evaluations
+- ✅ /specialist/availability
+- ✅ /specialist/profile
+
+#### Páginas Admin (Placeholders)
+- ✅ /admin/clients
+- ✅ /admin/specialists
+- ✅ /admin/metrics
+- ✅ /admin/settings
+
+#### Rotas
+- ✅ Todas as 15+ rotas configuradas no App.tsx
+- ✅ Lazy loading em todas as páginas
+- ✅ Navegação funcional (sem mais redirect para login)
+
+### Melhorias de UX:
+- ✅ Loading skeletons em dashboards
+- ✅ Empty states com ações
+- ✅ Cores semânticas para status de calls
+- ✅ Formatação de datas em português
+- ✅ Ícones intuitivos (lucide-react)
+- ✅ Responsividade mobile-first
+
+---
