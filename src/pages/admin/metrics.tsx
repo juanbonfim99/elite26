@@ -45,7 +45,7 @@ export default function AdminMetricsPage() {
           <CardHeader>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Métricas por Especialista</CardTitle>
-              <div className="w-full sm:w-[300px]">
+              <div className="w-full sm:w-[300px] min-w-0">
                 <DateRangePicker
                   value={dateRange}
                   onChange={setDateRange}

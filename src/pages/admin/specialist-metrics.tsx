@@ -81,17 +81,18 @@ export default function SpecialistMetricsPage() {
         title={metrics?.specialist?.name || 'Métricas do Especialista'}
         description="Análise detalhada de performance"
         action={
-          <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => navigate('/admin/metrics')}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Voltar
-            </Button>
-            <div className="w-[300px]">
-              <DateRangePicker value={dateRange} onChange={setDateRange} />
-            </div>
-          </div>
+          <Button variant="outline" onClick={() => navigate('/admin/metrics')}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Voltar
+          </Button>
         }
       />
+
+      <div className="mb-6">
+        <div className="w-full sm:w-[300px]">
+          <DateRangePicker value={dateRange} onChange={setDateRange} />
+        </div>
+      </div>
 
       {isLoading ? (
         <div className="space-y-6">
@@ -134,21 +135,21 @@ export default function SpecialistMetricsPage() {
           </div>
 
           {/* Gráficos */}
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6">
             {/* Calls por Dia */}
             <Card>
-              <CardHeader>
-                <CardTitle>Calls por Dia</CardTitle>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm sm:text-base">Calls por Dia</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 sm:p-6">
                 {callsChartData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height={300}>
+                  <ResponsiveContainer width="100%" height={200}>
                     <LineChart data={callsChartData}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="date" />
-                      <YAxis />
+                      <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip />
-                      <Legend />
+                      <Legend wrapperStyle={{ fontSize: '12px' }} />
                       <Line
                         type="monotone"
                         dataKey="calls"
@@ -159,7 +160,7 @@ export default function SpecialistMetricsPage() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="text-center text-muted-foreground py-12">
+                  <p className="text-center text-muted-foreground py-8 text-sm">
                     Nenhum dado disponível para o período selecionado
                   </p>
                 )}
@@ -168,23 +169,23 @@ export default function SpecialistMetricsPage() {
 
             {/* Distribuição de Avaliações */}
             <Card>
-              <CardHeader>
-                <CardTitle>Distribuição de Avaliações</CardTitle>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm sm:text-base">Distribuição de Avaliações</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 sm:p-6">
                 {ratingChartData.some((d) => d.count > 0) ? (
-                  <ResponsiveContainer width="100%" height={300}>
+                  <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={ratingChartData}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="rating" />
-                      <YAxis />
+                      <XAxis dataKey="rating" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip />
-                      <Legend />
+                      <Legend wrapperStyle={{ fontSize: '12px' }} />
                       <Bar dataKey="count" fill="hsl(var(--primary))" name="Quantidade" />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="text-center text-muted-foreground py-12">
+                  <p className="text-center text-muted-foreground py-8 text-sm">
                     Nenhuma avaliação disponível
                   </p>
                 )}
@@ -210,7 +211,7 @@ export default function SpecialistMetricsPage() {
                       return (
                         <div key={evaluation.callId} className="p-4 border rounded-lg space-y-3">
                           {/* Header com rating e data */}
-                          <div className="flex items-start justify-between">
+                          <div className="flex flex-col gap-2">
                             <div className="flex items-center gap-2">
                               {[1, 2, 3, 4, 5].map((star) => (
                                 <Star

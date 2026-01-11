@@ -8,6 +8,7 @@ import { CreateSpecialistModal } from '@/components/admin/create-specialist-moda
 import { EditSpecialistModal } from '@/components/admin/edit-specialist-modal'
 import { SuspendSpecialistModal } from '@/components/admin/suspend-specialist-modal'
 import { UnavailableSpecialistModal } from '@/components/admin/unavailable-specialist-modal'
+import { SpecialistDetailsModal } from '@/components/admin/specialist-details-modal'
 import { useNavigate } from 'react-router-dom'
 import { UserPlus } from 'lucide-react'
 import type { User } from '@/types'
@@ -19,6 +20,7 @@ export default function AdminSpecialistsPage() {
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [suspendModalOpen, setSuspendModalOpen] = useState(false)
   const [unavailableModalOpen, setUnavailableModalOpen] = useState(false)
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false)
   const [selectedSpecialist, setSelectedSpecialist] = useState<User | null>(null)
 
   if (loading) return null
@@ -63,8 +65,8 @@ export default function AdminSpecialistsPage() {
 
       <SpecialistList
         onViewDetails={(specialist) => {
-          // TODO: Implementar modal de detalhes
-          console.log('View details:', specialist)
+          setSelectedSpecialist(specialist)
+          setDetailsModalOpen(true)
         }}
         onCreateSpecialist={() => setCreateModalOpen(true)}
         onEditSpecialist={handleEdit}
@@ -108,6 +110,16 @@ export default function AdminSpecialistsPage() {
         onSuccess={() => {
           setUnavailableModalOpen(false)
           setSelectedSpecialist(null)
+        }}
+      />
+
+      <SpecialistDetailsModal
+        open={detailsModalOpen}
+        onOpenChange={setDetailsModalOpen}
+        specialist={selectedSpecialist}
+        onEdit={() => {
+          setDetailsModalOpen(false)
+          setEditModalOpen(true)
         }}
       />
     </AppShell>
