@@ -36,10 +36,14 @@ serve(async (req) => {
   }
 
   try {
-    const { subscriptionId, specialistId, page = 1 } = await req.json() as RequestBody
+    const body = await req.json()
+    console.log('📥 [availability-dates] Request body:', body)
+    
+    const { subscriptionId, specialistId, page = 1 } = body as RequestBody
 
     if (!subscriptionId || !specialistId) {
-      throw new Error('Missing required parameters')
+      console.error('❌ [availability-dates] Missing required parameters:', { subscriptionId, specialistId })
+      throw new Error('Missing required parameters: subscriptionId and specialistId are required')
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -55,11 +59,23 @@ serve(async (req) => {
       .eq('id', subscriptionId)
       .single()
 
-    if (subError || !subscription) {
-      throw new Error('Subscription not found')
+    if (subError) {
+      console.error('❌ [availability-dates] Error fetching subscription:', subError)
+      throw new Error(`Error fetching subscription: ${subError.message}`)
+    }
+    
+    if (!subscription) {
+      console.error('❌ [availability-dates] Subscription not found:', subscriptionId)
+      throw new Error(`Subscription not found: ${subscriptionId}`)
     }
 
     const product = subscription.product as any
+    
+    if (!product) {
+      console.error('❌ [availability-dates] Product not found for subscription:', subscriptionId)
+      throw new Error('Product not found for this subscription')
+    }
+    
     const daysBetweenCalls = product.days_between_calls || 7
 
     console.log('✅ Produto:', product.name)
@@ -103,8 +119,14 @@ serve(async (req) => {
       .eq('id', specialistId)
       .single()
 
-    if (specError || !specialist) {
-      throw new Error('Specialist not found')
+    if (specError) {
+      console.error('❌ [availability-dates] Error fetching specialist:', specError)
+      throw new Error(`Error fetching specialist: ${specError.message}`)
+    }
+    
+    if (!specialist) {
+      console.error('❌ [availability-dates] Specialist not found:', specialistId)
+      throw new Error(`Specialist not found: ${specialistId}`)
     }
 
     const { data: availability } = await supabase
@@ -204,12 +226,14 @@ serve(async (req) => {
         status: 200,
       }
     )
-  } catch (error) {
-    console.error('💥 Error:', error)
+  } catch (error: any) {
+    console.error('💥 [availability-dates] Error:', error)
+    const errorMessage = error?.message || 'Unknown error occurred'
+    console.error('💥 [availability-dates] Error message:', errorMessage)
     return new Response(
       JSON.stringify({
         success: false,
-        error: error.message,
+        error: errorMessage,
         dates: [],
       }),
       {

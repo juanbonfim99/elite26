@@ -74,7 +74,6 @@ export default function AdminClientsPage() {
         onViewDetails={handleViewDetails}
         onCreateClient={() => setCreateModalOpen(true)}
         onEditClient={handleEdit}
-        onCreateSubscription={handleCreateSubscription}
       />
 
       <CreateClientModal

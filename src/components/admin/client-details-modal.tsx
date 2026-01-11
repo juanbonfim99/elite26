@@ -90,6 +90,24 @@ export function ClientDetailsModal({
         </DialogHeader>
 
         <div className="space-y-6 mt-6 overflow-x-hidden flex-1 overflow-y-auto min-h-0 px-1">
+          {/* Ações */}
+          {(onCreateSubscription || onTransferSpecialist) && (
+            <div className="flex flex-col sm:flex-row gap-2 pb-4 border-b">
+              {onCreateSubscription && (
+                <Button variant="outline" onClick={onCreateSubscription} className="w-full sm:w-auto">
+                  <Plus className="mr-2 h-4 w-4" />
+                  Criar Subscription
+                </Button>
+              )}
+              {onTransferSpecialist && (
+                <Button variant="outline" onClick={onTransferSpecialist} className="w-full sm:w-auto">
+                  <ArrowRight className="mr-2 h-4 w-4" />
+                  Transferir Especialista
+                </Button>
+              )}
+            </div>
+          )}
+
           {/* Informações de Contato */}
           <Card>
             <CardContent className="p-4">
@@ -111,30 +129,14 @@ export function ClientDetailsModal({
 
           {/* Subscriptions Ativas */}
           <div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
-              <h3 className="text-lg font-semibold">Assinaturas Ativas</h3>
-              {onCreateSubscription && (
-                <Button variant="outline" size="sm" onClick={onCreateSubscription} className="w-full sm:w-auto">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Criar Subscription
-                </Button>
-              )}
-            </div>
+            <h3 className="text-lg font-semibold mb-4">Assinaturas Ativas</h3>
             {loadingSubscriptions ? (
               <div className="text-sm text-muted-foreground">Carregando...</div>
             ) : activeSubscriptions.length === 0 ? (
               <EmptyState
                 icon={Plus}
                 title="Nenhuma assinatura ativa"
-                description="Crie uma assinatura para este cliente"
-                action={
-                  onCreateSubscription
-                    ? {
-                        label: 'Criar Subscription',
-                        onClick: onCreateSubscription,
-                      }
-                    : undefined
-                }
+                description="Este cliente ainda não possui assinaturas ativas"
               />
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -179,21 +181,6 @@ export function ClientDetailsModal({
             </div>
           )}
 
-          {/* Ações */}
-          <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
-            {onCreateSubscription && (
-              <Button variant="outline" onClick={onCreateSubscription} className="w-full sm:w-auto">
-                <Plus className="mr-2 h-4 w-4" />
-                Criar Subscription
-              </Button>
-            )}
-            {onTransferSpecialist && (
-              <Button variant="outline" onClick={onTransferSpecialist} className="w-full sm:w-auto">
-                <ArrowRight className="mr-2 h-4 w-4" />
-                Transferir Especialista
-              </Button>
-            )}
-          </div>
         </div>
       </DialogContent>
     </Dialog>

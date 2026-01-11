@@ -25,14 +25,12 @@ interface ClientListProps {
   onViewDetails: (client: User) => void
   onCreateClient: () => void
   onEditClient: (client: User) => void
-  onCreateSubscription: (client: User) => void
 }
 
 export function ClientList({
   onViewDetails,
   onCreateClient,
   onEditClient,
-  onCreateSubscription,
 }: ClientListProps) {
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
@@ -117,7 +115,6 @@ export function ClientList({
             client={client}
             onViewDetails={onViewDetails}
             onEdit={onEditClient}
-            onCreateSubscription={onCreateSubscription}
           />
         ))}
       </div>
@@ -129,10 +126,9 @@ interface ClientRowProps {
   client: User
   onViewDetails: (client: User) => void
   onEdit: (client: User) => void
-  onCreateSubscription: (client: User) => void
 }
 
-function ClientRow({ client, onViewDetails, onEdit, onCreateSubscription }: ClientRowProps) {
+function ClientRow({ client, onViewDetails, onEdit }: ClientRowProps) {
   const { data: subscriptions } = useSubscriptions({ clientId: client.id, status: 'active' })
   const { data: calls } = useCalls({ clientId: client.id })
 
@@ -199,10 +195,6 @@ function ClientRow({ client, onViewDetails, onEdit, onCreateSubscription }: Clie
                 <DropdownMenuItem onClick={() => onEdit(client)}>
                   <Edit className="mr-2 h-4 w-4" />
                   Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onCreateSubscription(client)}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Criar Subscription
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

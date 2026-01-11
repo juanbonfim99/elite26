@@ -109,6 +109,42 @@ export function useAddCalls() {
   })
 }
 
+interface TransferSubscriptionData {
+  subscriptionId: string
+  newSpecialistId: string
+}
+
+export function useTransferSubscription() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: TransferSubscriptionData) => {
+      // Atualizar apenas a subscription específica
+      const { error } = await supabase
+        .from('subscriptions')
+        .update({ specialist_id: data.newSpecialistId })
+        .eq('id', data.subscriptionId)
+        .eq('status', 'active')
+
+      if (error) throw error
+
+      return { success: true }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'clients'] })
+      toast.success('Subscription transferida com sucesso!')
+    },
+    onError: (error: any) => {
+      console.error('Error transferring subscription:', error)
+      toast.error('Erro ao transferir subscription', {
+        description: error.message || 'Tente novamente',
+      })
+    },
+  })
+}
+
+// Mantido para compatibilidade (deprecated)
 interface TransferClientData {
   clientId: string
   newSpecialistId: string

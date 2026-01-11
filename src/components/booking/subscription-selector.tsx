@@ -8,9 +8,10 @@ interface SubscriptionSelectorProps {
   subscriptions: Subscription[]
   onSelect: (subscription: Subscription) => void
   loading?: boolean
+  isSpecialistView?: boolean
 }
 
-export function SubscriptionSelector({ subscriptions, onSelect, loading }: SubscriptionSelectorProps) {
+export function SubscriptionSelector({ subscriptions, onSelect, loading, isSpecialistView = false }: SubscriptionSelectorProps) {
   if (loading) {
     return (
       <Card>
@@ -47,7 +48,11 @@ export function SubscriptionSelector({ subscriptions, onSelect, loading }: Subsc
     <Card>
       <CardHeader>
         <CardTitle>Escolha uma assinatura</CardTitle>
-        <CardDescription>Selecione a assinatura para agendar sua call</CardDescription>
+        <CardDescription>
+          {isSpecialistView
+            ? 'Selecione a assinatura do cliente para agendar a call'
+            : 'Selecione a assinatura para agendar sua call'}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -60,8 +65,16 @@ export function SubscriptionSelector({ subscriptions, onSelect, loading }: Subsc
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <Avatar
-                    src={subscription.specialist?.avatar_url || undefined}
-                    name={subscription.specialist?.name || 'Especialista'}
+                    src={
+                      isSpecialistView
+                        ? subscription.client?.avatar_url || undefined
+                        : subscription.specialist?.avatar_url || undefined
+                    }
+                    name={
+                      isSpecialistView
+                        ? subscription.client?.name || 'Cliente'
+                        : subscription.specialist?.name || 'Especialista'
+                    }
                     size="lg"
                   />
                   <div>
@@ -69,7 +82,9 @@ export function SubscriptionSelector({ subscriptions, onSelect, loading }: Subsc
                       {subscription.product?.name || 'Produto'}
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      Especialista: {subscription.specialist?.name || 'Especialista'}
+                      {isSpecialistView
+                        ? `Cliente: ${subscription.client?.name || 'Cliente'}`
+                        : `Especialista: ${subscription.specialist?.name || 'Especialista'}`}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {subscription.remaining_calls} de {subscription.total_calls} calls disponíveis

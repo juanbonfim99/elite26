@@ -22,6 +22,7 @@ interface ParticipantFormProps {
     participant_name: string
     participant_email: string
   }) => void
+  isSpecialistBooking?: boolean
 }
 
 export function ParticipantForm({
@@ -30,6 +31,7 @@ export function ParticipantForm({
   productType,
   onBack,
   onNext,
+  isSpecialistBooking = false,
 }: ParticipantFormProps) {
   const [participantType, setParticipantType] = useState<'self' | 'other'>('self')
   const [name, setName] = useState('')
@@ -76,13 +78,15 @@ export function ParticipantForm({
       <CardHeader>
         <CardTitle>Quem vai participar da call?</CardTitle>
         <CardDescription>
-          {showSelfOption
+          {isSpecialistBooking
+            ? 'Indique quem irá participar desta call'
+            : showSelfOption
             ? 'Você pode participar ou indicar outra pessoa'
             : 'Indique quem irá participar desta call'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        {showSelfOption && (
+        {showSelfOption && !isSpecialistBooking && (
           <RadioGroup value={participantType} onValueChange={(v) => setParticipantType(v as any)}>
             <div className="flex items-center space-x-2 p-4 rounded-lg border-2 border-border hover:border-primary transition-colors">
               <RadioGroupItem value="self" id="self" />
@@ -108,7 +112,7 @@ export function ParticipantForm({
           </RadioGroup>
         )}
 
-        {(participantType === 'other' || !showSelfOption) && (
+        {(participantType === 'other' || !showSelfOption || isSpecialistBooking) && (
           <div className="space-y-4 pt-4 border-t">
             <div className="space-y-2">
               <Label htmlFor="name">Nome completo</Label>

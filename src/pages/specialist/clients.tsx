@@ -24,23 +24,26 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Users, Search, ArrowUpDown } from 'lucide-react'
-import type { Subscription, Call } from '@/types'
+import type { Subscription, Call, User } from '@/types'
 
 interface ClientData {
-  subscription: Subscription
+  client: User
+  subscriptions: Subscription[]
   lastCall?: Call
   nextCall?: Call
   averageRating?: {
     average: string
     count: number
   }
-  completedCalls: number
+  totalCompletedCalls: number
+  totalRemainingCalls: number
 }
 
 type SortOption = 'name' | 'calls_remaining' | 'rating' | 'last_call'
 
 export default function SpecialistClientsPage() {
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedClient, setSelectedClient] = useState<ClientData | null>(null)
   const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null)
   const [detailModalOpen, setDetailModalOpen] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('name')
@@ -73,18 +76,32 @@ export default function SpecialistClientsPage() {
     specialistId: user?.id,
   })
 
-  // Processar dados dos clientes
+  // Processar dados dos clientes (agrupados por client_id)
   const clientsData = useMemo<ClientData[]>(() => {
     if (!subscriptions || !allCalls) return []
 
-    return subscriptions.map((subscription) => {
-      // Filtrar calls desta subscription
-      const subscriptionCalls = allCalls.filter(
-        (c) => c.subscription_id === subscription.id
+    // Agrupar subscriptions por client_id
+    const subscriptionsByClient = new Map<string, Subscription[]>()
+    subscriptions.forEach((subscription) => {
+      const clientId = subscription.client_id
+      if (!subscriptionsByClient.has(clientId)) {
+        subscriptionsByClient.set(clientId, [])
+      }
+      subscriptionsByClient.get(clientId)!.push(subscription)
+    })
+
+    // Criar ClientData para cada cliente único
+    return Array.from(subscriptionsByClient.entries()).map(([clientId, clientSubscriptions]) => {
+      const client = clientSubscriptions[0].client
+      if (!client) return null
+
+      // Buscar todas as calls de todas as subscriptions deste cliente
+      const allClientCalls = allCalls.filter((c) =>
+        clientSubscriptions.some((s) => s.id === c.subscription_id)
       )
 
-      // Última call (mais recente com status completed)
-      const lastCall = subscriptionCalls
+      // Última call (mais recente com status completed de todas as subscriptions)
+      const lastCall = allClientCalls
         .filter((c) => c.status === 'completed')
         .sort(
           (a, b) =>
@@ -93,7 +110,7 @@ export default function SpecialistClientsPage() {
         )[0]
 
       // Próxima call (mais próxima no futuro com status scheduled ou confirmed)
-      const nextCall = subscriptionCalls
+      const nextCall = allClientCalls
         .filter(
           (c) =>
             (c.status === 'scheduled' || c.status === 'confirmed') &&
@@ -105,8 +122,8 @@ export default function SpecialistClientsPage() {
             new Date(b.scheduled_at).getTime()
         )[0]
 
-      // Avaliação média
-      const evaluatedCalls = subscriptionCalls.filter(
+      // Avaliação média (de todas as calls de todas as subscriptions)
+      const evaluatedCalls = allClientCalls.filter(
         (c) =>
           c.evaluation &&
           typeof c.evaluation === 'object' &&
@@ -126,17 +143,26 @@ export default function SpecialistClientsPage() {
             }
           : undefined
 
-      // Calls completadas
-      const completedCalls = subscription.total_calls - subscription.remaining_calls
+      // Total de calls completadas e restantes (soma de todas as subscriptions)
+      const totalCompletedCalls = clientSubscriptions.reduce(
+        (sum, s) => sum + (s.total_calls - s.remaining_calls),
+        0
+      )
+      const totalRemainingCalls = clientSubscriptions.reduce(
+        (sum, s) => sum + s.remaining_calls,
+        0
+      )
 
       return {
-        subscription,
+        client,
+        subscriptions: clientSubscriptions,
         lastCall,
         nextCall,
         averageRating,
-        completedCalls,
+        totalCompletedCalls,
+        totalRemainingCalls,
       }
-    })
+    }).filter((data): data is ClientData => data !== null)
   }, [subscriptions, allCalls])
 
   // Filtrar por busca
@@ -147,9 +173,9 @@ export default function SpecialistClientsPage() {
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
       filtered = filtered.filter((client) => {
-        const clientName = client.subscription.client?.name?.toLowerCase() || ''
-        const clientEmail = client.subscription.client?.email?.toLowerCase() || ''
-        const companyName = client.subscription.client?.company_name?.toLowerCase() || ''
+        const clientName = client.client.name?.toLowerCase() || ''
+        const clientEmail = client.client.email?.toLowerCase() || ''
+        const companyName = client.client.company_name?.toLowerCase() || ''
         
         return (
           clientName.includes(query) ||
@@ -169,13 +195,11 @@ export default function SpecialistClientsPage() {
     switch (sortBy) {
       case 'name':
         return clients.sort((a, b) =>
-          (a.subscription.client?.name || '').localeCompare(
-            b.subscription.client?.name || ''
-          )
+          (a.client.name || '').localeCompare(b.client.name || '')
         )
       case 'calls_remaining':
         return clients.sort(
-          (a, b) => b.subscription.remaining_calls - a.subscription.remaining_calls
+          (a, b) => b.totalRemainingCalls - a.totalRemainingCalls
         )
       case 'rating':
         return clients.sort((a, b) => {
@@ -211,14 +235,14 @@ export default function SpecialistClientsPage() {
   }, [searchQuery, sortBy])
 
   // Handler para abrir modal de detalhes
-  const handleClientClick = (subscription: Subscription) => {
-    setSelectedSubscription(subscription)
+  const handleClientClick = (clientData: ClientData) => {
+    setSelectedClient(clientData)
     setDetailModalOpen(true)
   }
 
-  // Handler para abrir modal de notas
-  const handleNotesClick = (subscription: Subscription) => {
-    setSelectedSubscription(subscription)
+  // Handler para abrir modal de notas (usa a primeira subscription para compatibilidade)
+  const handleNotesClick = (clientData: ClientData) => {
+    setSelectedSubscription(clientData.subscriptions[0])
     setNotesModalOpen(true)
   }
 
@@ -300,15 +324,17 @@ export default function SpecialistClientsPage() {
         <>
           {/* Lista de Clientes */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {paginatedClients.map((client) => (
+            {paginatedClients.map((clientData) => (
               <ClientCard
-                key={client.subscription.id}
-                subscription={client.subscription}
-                lastCall={client.lastCall}
-                nextCall={client.nextCall}
-                averageRating={client.averageRating}
-                onClick={() => handleClientClick(client.subscription)}
-                onNotesClick={() => handleNotesClick(client.subscription)}
+                key={clientData.client.id}
+                subscription={clientData.subscriptions[0]}
+                subscriptions={clientData.subscriptions}
+                lastCall={clientData.lastCall}
+                nextCall={clientData.nextCall}
+                averageRating={clientData.averageRating}
+                totalRemainingCalls={clientData.totalRemainingCalls}
+                onClick={() => handleClientClick(clientData)}
+                onNotesClick={() => handleNotesClick(clientData)}
               />
             ))}
           </div>
@@ -409,21 +435,23 @@ export default function SpecialistClientsPage() {
       )}
 
       {/* Modal de Detalhes */}
-      <ClientDetailModal
-        subscription={selectedSubscription}
-        calls={
-          allCalls?.filter(
-            (c) => c.subscription_id === selectedSubscription?.id
-          ) || []
-        }
-        open={detailModalOpen}
-        onOpenChange={setDetailModalOpen}
-        onCallAction={handleCallAction}
-        onCallClick={(call) => {
-          setSelectedCall(call)
-          setCallDetailModalOpen(true)
-        }}
-      />
+      {selectedClient && (
+        <ClientDetailModal
+          subscriptions={selectedClient.subscriptions}
+          calls={
+            allCalls?.filter((c) =>
+              selectedClient.subscriptions.some((s) => s.id === c.subscription_id)
+            ) || []
+          }
+          open={detailModalOpen}
+          onOpenChange={setDetailModalOpen}
+          onCallAction={handleCallAction}
+          onCallClick={(call) => {
+            setSelectedCall(call)
+            setCallDetailModalOpen(true)
+          }}
+        />
+      )}
 
       {/* Modais de Ações de Calls */}
       <CancelCallModal
@@ -440,11 +468,13 @@ export default function SpecialistClientsPage() {
       />
 
       {/* Modal de Notas do Cliente */}
-      <ClientNotesModal
-        subscription={selectedSubscription}
-        open={notesModalOpen}
-        onOpenChange={setNotesModalOpen}
-      />
+      {selectedSubscription && (
+        <ClientNotesModal
+          subscription={selectedSubscription}
+          open={notesModalOpen}
+          onOpenChange={setNotesModalOpen}
+        />
+      )}
 
       {/* Modal de Detalhes da Call */}
       <CallDetailModal

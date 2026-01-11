@@ -61,6 +61,9 @@ function App() {
           <Route path="/client/calls" element={<ClientCalls />} />
           <Route path="/client/profile" element={<ClientProfile />} />
           <Route path="/client/schedule" element={<ClientSchedule />} />
+          
+          {/* Shared route - schedule (accessible by both client and specialist) */}
+          <Route path="/schedule" element={<ClientSchedule />} />
 
           {/* Specialist routes */}
           <Route path="/specialist/suspended" element={<SpecialistSuspended />} />

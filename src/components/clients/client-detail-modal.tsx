@@ -24,10 +24,11 @@ import {
   PhoneCall,
   MessageCircle,
 } from 'lucide-react'
+import { SubscriptionCard } from '@/components/subscriptions/subscription-card'
 import type { Subscription, Call } from '@/types'
 
 interface ClientDetailModalProps {
-  subscription: Subscription | null
+  subscriptions: Subscription[]
   calls: Call[]
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -36,31 +37,33 @@ interface ClientDetailModalProps {
 }
 
 export function ClientDetailModal({
-  subscription,
+  subscriptions,
   calls,
   open,
   onOpenChange,
   onCallAction,
   onCallClick,
 }: ClientDetailModalProps) {
-  const client = subscription?.client
-  const product = subscription?.product
+  const client = subscriptions[0]?.client
 
-  // Calcular métricas
+  // Calcular métricas agregadas de todas as subscriptions
   const metrics = useMemo(() => {
-    if (!subscription || !calls.length) {
+    if (!subscriptions.length || !calls.length) {
       return {
         completedCalls: 0,
-        remainingCalls: subscription?.remaining_calls || 0,
+        remainingCalls: subscriptions.reduce((sum, s) => sum + s.remaining_calls, 0),
         averageRating: null,
         attendanceRate: null,
       }
     }
 
-    // Calls completadas
-    const completedCalls = subscription.total_calls - subscription.remaining_calls
+    // Calls completadas (soma de todas as subscriptions)
+    const completedCalls = subscriptions.reduce(
+      (sum, s) => sum + (s.total_calls - s.remaining_calls),
+      0
+    )
 
-    // Avaliação média
+    // Avaliação média (de todas as calls de todas as subscriptions)
     const evaluatedCalls = calls.filter(
       (c) =>
         c.evaluation &&
@@ -78,7 +81,7 @@ export function ClientDetailModal({
           ).toFixed(1)
         : null
 
-    // Taxa de comparecimento
+    // Taxa de comparecimento (de todas as calls)
     const scheduledCalls = calls.filter((c) =>
       ['completed', 'no_show'].includes(c.status)
     )
@@ -93,11 +96,11 @@ export function ClientDetailModal({
 
     return {
       completedCalls,
-      remainingCalls: subscription.remaining_calls,
+      remainingCalls: subscriptions.reduce((sum, s) => sum + s.remaining_calls, 0),
       averageRating,
       attendanceRate,
     }
-  }, [subscription, calls])
+  }, [subscriptions, calls])
 
   // Ordenar calls por data (mais recente primeiro)
   const sortedCalls = useMemo(() => {
@@ -107,14 +110,13 @@ export function ClientDetailModal({
     )
   }, [calls])
 
-  // Progress percentage
-  const progressPercentage = subscription
-    ? (subscription.remaining_calls / subscription.total_calls) * 100
-    : 0
-
-  if (!subscription || !client || !product) {
+  if (!subscriptions.length || !client) {
     return null
   }
+
+  const totalCalls = subscriptions.reduce((sum, s) => sum + s.total_calls, 0)
+  const totalRemainingCalls = subscriptions.reduce((sum, s) => sum + s.remaining_calls, 0)
+  const progressPercentage = totalCalls > 0 ? (totalRemainingCalls / totalCalls) * 100 : 0
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -145,56 +147,66 @@ export function ClientDetailModal({
           </div>
         </div>
 
-        {/* Informações da Subscription */}
+        {/* Assinaturas */}
         <div className="space-y-3">
-          <h3 className="text-lg font-semibold">Assinatura</h3>
-          <Card>
-            <CardContent className="pt-6 space-y-4">
-              {/* Produto */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Package className="h-5 w-5 text-primary" />
-                  <span className="font-medium">{product.name}</span>
+          <h3 className="text-lg font-semibold">
+            {subscriptions.length > 1 ? 'Assinaturas' : 'Assinatura'}
+          </h3>
+          {subscriptions.length > 1 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {subscriptions.map((subscription) => (
+                <SubscriptionCard key={subscription.id} subscription={subscription} />
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="pt-6 space-y-4">
+                {/* Produto */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Package className="h-5 w-5 text-primary" />
+                    <span className="font-medium">{subscriptions[0].product?.name}</span>
+                  </div>
+                  <Badge
+                    variant={subscriptions[0].status === 'active' ? 'default' : 'secondary'}
+                  >
+                    {subscriptions[0].status === 'active' ? 'Ativa' : subscriptions[0].status}
+                  </Badge>
                 </div>
-                <Badge
-                  variant={subscription.status === 'active' ? 'default' : 'secondary'}
-                >
-                  {subscription.status === 'active' ? 'Ativa' : subscription.status}
-                </Badge>
-              </div>
 
-              {/* Data de início */}
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Calendar className="h-4 w-4 flex-shrink-0" />
-                <span>
-                  Início:{' '}
-                  {format(new Date(subscription.start_date), "d 'de' MMMM 'de' yyyy", {
-                    locale: ptBR,
-                  })}
-                </span>
-              </div>
-
-              {/* Progress Bar */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Calls utilizadas</span>
-                  <span className="font-medium">
-                    {metrics.completedCalls} de {subscription.total_calls}
+                {/* Data de início */}
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 flex-shrink-0" />
+                  <span>
+                    Início:{' '}
+                    {format(new Date(subscriptions[0].start_date), "d 'de' MMMM 'de' yyyy", {
+                      locale: ptBR,
+                    })}
                   </span>
                 </div>
-                <div className="h-2 bg-secondary rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all"
-                    style={{ width: `${100 - progressPercentage}%` }}
-                  />
+
+                {/* Progress Bar */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Calls utilizadas</span>
+                    <span className="font-medium">
+                      {metrics.completedCalls} de {totalCalls}
+                    </span>
+                  </div>
+                  <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary transition-all"
+                      style={{ width: `${100 - progressPercentage}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {totalRemainingCalls}{' '}
+                    {totalRemainingCalls === 1 ? 'call restante' : 'calls restantes'}
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {subscription.remaining_calls}{' '}
-                  {subscription.remaining_calls === 1 ? 'call restante' : 'calls restantes'}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Estatísticas */}

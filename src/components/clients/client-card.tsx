@@ -9,33 +9,42 @@ import type { Subscription, Call } from '@/types'
 
 interface ClientCardProps {
   subscription: Subscription
+  subscriptions?: Subscription[]
   lastCall?: Call
   nextCall?: Call
   averageRating?: {
     average: string
     count: number
   }
+  totalRemainingCalls?: number
   onClick: () => void
   onNotesClick?: () => void
 }
 
 export function ClientCard({
   subscription,
+  subscriptions,
   lastCall,
   nextCall,
   averageRating,
+  totalRemainingCalls,
   onClick,
   onNotesClick,
 }: ClientCardProps) {
   const client = subscription.client
   const product = subscription.product
+  const allSubscriptions = subscriptions || [subscription]
 
   if (!client || !product) {
     return null
   }
 
+  // Calcular total de calls (soma de todas as subscriptions)
+  const totalCalls = allSubscriptions.reduce((sum, s) => sum + s.total_calls, 0)
+  const remainingCalls = totalRemainingCalls ?? allSubscriptions.reduce((sum, s) => sum + s.remaining_calls, 0)
+  
   // Calcular porcentagem de calls restantes
-  const remainingPercentage = (subscription.remaining_calls / subscription.total_calls) * 100
+  const remainingPercentage = totalCalls > 0 ? (remainingCalls / totalCalls) * 100 : 0
 
   // Código de cores para badge de calls restantes
   const callsBadgeColor =
@@ -61,7 +70,11 @@ export function ClientCard({
             />
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-medium truncate">{client.name}</h3>
-              <p className="text-sm text-muted-foreground">{product.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {allSubscriptions.length > 1 
+                  ? `${allSubscriptions.length} assinaturas` 
+                  : product.name}
+              </p>
             </div>
           </div>
 
@@ -94,7 +107,7 @@ export function ClientCard({
         <div>
           <Badge className={cn('font-medium', callsBadgeColor)}>
             <Phone className="h-3 w-3 mr-1" />
-            {subscription.remaining_calls} de {subscription.total_calls} calls restantes
+            {remainingCalls} de {totalCalls} calls restantes
           </Badge>
         </div>
 

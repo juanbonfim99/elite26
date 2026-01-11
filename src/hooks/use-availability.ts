@@ -39,18 +39,23 @@ export function useAvailabilityDates() {
     mutationFn: async (params: AvailabilityDatesParams) => {
       console.log('📅 Buscando datas disponíveis...', params)
 
+      if (!params.subscriptionId || !params.specialistId) {
+        throw new Error('Parâmetros inválidos: subscriptionId e specialistId são obrigatórios')
+      }
+
       const { data, error } = await supabase.functions.invoke('availability-dates', {
         body: params,
       })
 
       if (error) {
         console.error('❌ Erro ao buscar datas:', error)
-        throw error
+        throw new Error(error.message || 'Erro ao buscar datas disponíveis')
       }
 
-      if (!data.success) {
-        console.error('❌ Edge Function retornou erro:', data.error)
-        throw new Error(data.error || 'Erro ao buscar datas disponíveis')
+      if (!data || !data.success) {
+        const errorMessage = data?.error || 'Erro desconhecido ao buscar datas disponíveis'
+        console.error('❌ Edge Function retornou erro:', errorMessage)
+        throw new Error(errorMessage)
       }
 
       console.log(`✅ ${data.dates.length} datas encontradas (página ${params.page}/3)`)

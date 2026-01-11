@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
@@ -40,28 +40,41 @@ export default function ScheduleCallPage() {
     selected_slot: '',
   })
 
-  // Hooks
-  const { data: subscriptions, isLoading: subsLoading } = useSubscriptions({
-    clientId: user?.id,
-    status: 'active',
-  })
+  // Verificar se veio de um contexto (subscriptionId na URL)
+  const subscriptionIdFromUrl = searchParams.get('subscriptionId')
+
+  // Hooks - buscar subscriptions baseado no role
+  const { data: subscriptions, isLoading: subsLoading } = useSubscriptions(
+    user?.role === 'client'
+      ? { clientId: user?.id, status: 'active' }
+      : user?.role === 'specialist'
+      ? { specialistId: user?.id, status: 'active' }
+      : undefined
+  )
   const createCall = useCreateCall()
 
-  // Auth check
+  // Auto-selecionar subscription quando vem da URL
+  useEffect(() => {
+    if (subscriptionIdFromUrl && currentStep === 'subscription' && subscriptions && subscriptions.length > 0) {
+      const sub = subscriptions.find((s) => s.id === subscriptionIdFromUrl)
+      if (sub) {
+        setBookingState((prev) => ({ ...prev, subscription: sub }))
+        setCurrentStep('participant')
+      }
+    }
+  }, [subscriptionIdFromUrl, subscriptions, currentStep])
+
+  // Auth check - aceitar client ou specialist (depois de todos os hooks)
   if (authLoading) return null
-  if (!user || user.role !== 'client') {
+  if (!user || (user.role !== 'client' && user.role !== 'specialist')) {
     navigate('/login')
     return null
   }
 
-  // Verificar se veio de um contexto (subscriptionId na URL)
-  const subscriptionIdFromUrl = searchParams.get('subscriptionId')
-  if (subscriptionIdFromUrl && currentStep === 'subscription' && subscriptions) {
-    const sub = subscriptions.find((s) => s.id === subscriptionIdFromUrl)
-    if (sub) {
-      setBookingState({ ...bookingState, subscription: sub })
-      setCurrentStep('participant')
-    }
+  // Redirecionar especialistas suspensos
+  if (user.role === 'specialist' && user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
   }
 
   // Step 1: Escolher Subscription
@@ -139,9 +152,13 @@ export default function ScheduleCallPage() {
         description: 'Você receberá um email com os detalhes',
       })
 
-      // Redirect para dashboard
+      // Redirect para dashboard baseado no role
       setTimeout(() => {
-        navigate('/client')
+        if (user?.role === 'specialist') {
+          navigate('/specialist/clients')
+        } else {
+          navigate('/client')
+        }
       }, 1500)
     } catch (error: any) {
       console.error('❌ Erro ao agendar call:', error)
@@ -160,6 +177,7 @@ export default function ScheduleCallPage() {
             subscriptions={subscriptions || []}
             onSelect={handleSelectSubscription}
             loading={subsLoading}
+            isSpecialistView={isSpecialist}
           />
         )
 
@@ -167,11 +185,20 @@ export default function ScheduleCallPage() {
         if (!bookingState.subscription) return null
         return (
           <ParticipantForm
-            clientName={user.name}
-            clientEmail={user.email}
+            clientName={
+              isSpecialist
+                ? bookingState.subscription.client?.name || ''
+                : user.name
+            }
+            clientEmail={
+              isSpecialist
+                ? bookingState.subscription.client?.email || ''
+                : user.email
+            }
             productType={bookingState.subscription.product?.type || 'individual'}
             onBack={handleParticipantBack}
             onNext={handleParticipantNext}
+            isSpecialistBooking={isSpecialist}
           />
         )
 
@@ -226,11 +253,17 @@ export default function ScheduleCallPage() {
     return steps.indexOf(currentStep) + 1
   }
 
+  const isSpecialist = user?.role === 'specialist'
+
   return (
-    <AppShell role="client">
+    <AppShell role={isSpecialist ? 'specialist' : 'client'}>
       <PageHeader
         title="Agendar Consultoria"
-        description="Escolha data e horário para sua próxima call"
+        description={
+          isSpecialist
+            ? 'Agende uma call para o cliente selecionado'
+            : 'Escolha data e horário para sua próxima call'
+        }
       />
 
       {/* Progress Indicator */}
