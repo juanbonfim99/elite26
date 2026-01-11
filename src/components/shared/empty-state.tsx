@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import type { ButtonProps } from '@/components/ui/button'
 
 interface EmptyStateProps {
   icon: React.ComponentType<{ className?: string }>
@@ -7,6 +8,7 @@ interface EmptyStateProps {
   action?: {
     label: string
     onClick: () => void
+    variant?: ButtonProps['variant']
   }
 }
 
@@ -23,7 +25,9 @@ export function EmptyState({ icon: Icon, title, description, action }: EmptyStat
         </p>
       )}
       {action && (
-        <Button onClick={action.onClick}>{action.label}</Button>
+        <Button onClick={action.onClick} variant={action.variant}>
+          {action.label}
+        </Button>
       )}
     </div>
   )

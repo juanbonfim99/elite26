@@ -51,7 +51,7 @@ serve(async (req) => {
     // 1. Buscar subscription e produto (com regras de agendamento)
     const { data: subscription, error: subError } = await supabase
       .from('subscriptions')
-      .select('*, product:product_id(id, name, type, days_between_calls, availability_window_days)')
+      .select('*, product:product_id(id, name, type, days_between_calls)')
       .eq('id', subscriptionId)
       .single()
 

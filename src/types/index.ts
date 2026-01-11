@@ -31,7 +31,6 @@ export interface Product {
   description: string | null
   is_active: boolean
   days_between_calls: number // Dias mínimos entre uma call e outra
-  availability_window_days: number // Dias de antecedência que pode agendar
   created_at: string
 }
 

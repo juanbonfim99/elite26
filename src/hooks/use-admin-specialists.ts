@@ -46,6 +46,17 @@ export function useCreateSpecialist() {
 
   return useMutation({
     mutationFn: async (data: CreateSpecialistData) => {
+      // Verificar se o email já existe
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id, auth_id, email')
+        .eq('email', data.email)
+        .single()
+
+      if (existingUser) {
+        throw new Error('Já existe um usuário com este email')
+      }
+
       // Criar usuário no auth.users via Edge Function
       const { data: authData, error: authError } = await supabase.functions.invoke('admin-create-user', {
         body: {
@@ -59,6 +70,39 @@ export function useCreateSpecialist() {
 
       if (authError) throw authError
       if (!authData?.user?.id) throw new Error('Falha ao criar usuário no Auth')
+
+      // Verificar se o usuário já existe na tabela users (caso de retry)
+      const { data: existingUserByAuthId } = await supabase
+        .from('users')
+        .select('*')
+        .eq('auth_id', authData.user.id)
+        .single()
+
+      if (existingUserByAuthId) {
+        // Se já existe, atualizar os dados e retornar
+        const { data: updatedUser, error: updateError } = await supabase
+          .from('users')
+          .update({
+            name: data.name,
+            email: data.email,
+            whatsapp_number: data.whatsapp_number || null,
+            role: 'specialist',
+            status: 'available',
+          })
+          .eq('auth_id', authData.user.id)
+          .select()
+          .single()
+
+        if (updateError) {
+          // Se falhar ao atualizar, tentar deletar o usuário do auth
+          await supabase.functions.invoke('admin-delete-user', {
+            body: { userId: authData.user.id },
+          })
+          throw updateError
+        }
+
+        return updatedUser as User
+      }
 
       // Criar registro na tabela users
       const { data: userData, error: userError } = await supabase
@@ -75,6 +119,20 @@ export function useCreateSpecialist() {
         .single()
 
       if (userError) {
+        // Se falhar com erro de duplicata, verificar se o usuário foi criado
+        if (userError.code === '23505') {
+          // Constraint violation - usuário já existe
+          const { data: existingUser } = await supabase
+            .from('users')
+            .select('*')
+            .eq('auth_id', authData.user.id)
+            .single()
+
+          if (existingUser) {
+            return existingUser as User
+          }
+        }
+        
         // Se falhar, tentar deletar o usuário do auth
         await supabase.functions.invoke('admin-delete-user', {
           body: { userId: authData.user.id },
@@ -202,12 +260,6 @@ export function useResetSpecialistPassword() {
       if (error) throw error
 
       return { tempPassword }
-    },
-    onSuccess: (data) => {
-      toast.success('Senha resetada com sucesso!', {
-        description: `Nova senha temporária: ${data.tempPassword}`,
-        duration: 10000,
-      })
     },
     onError: (error: any) => {
       console.error('Error resetting password:', error)

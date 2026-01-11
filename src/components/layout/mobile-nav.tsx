@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Video,
   MoreHorizontal,
+  Package,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types'
@@ -60,6 +61,7 @@ const navigationByRole: Record<UserRole, NavigationConfig> = {
       { label: 'Especialistas', href: '/admin/specialists', icon: Briefcase },
     ],
     secondary: [
+      { label: 'Produtos', href: '/admin/products', icon: Package },
       { label: 'Calls', href: '/admin/calls', icon: Video },
       { label: 'Métricas', href: '/admin/metrics', icon: BarChart3 },
       { label: 'Configurações', href: '/admin/settings', icon: Settings },

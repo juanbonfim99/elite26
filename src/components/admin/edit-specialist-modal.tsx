@@ -14,10 +14,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useUpdateSpecialist, useResetSpecialistPassword } from '@/hooks/use-admin-specialists'
-import { Loader2, Key } from 'lucide-react'
+import { Loader2, Key, Copy, Check } from 'lucide-react'
 import { ConfirmModal } from '@/components/shared/confirm-modal'
 import { useState } from 'react'
 import type { User } from '@/types'
+import { toast } from 'sonner'
 
 const editSpecialistSchema = z.object({
   name: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
@@ -43,6 +44,8 @@ export function EditSpecialistModal({
   const updateSpecialist = useUpdateSpecialist()
   const resetPassword = useResetSpecialistPassword()
   const [showResetPasswordModal, setShowResetPasswordModal] = useState(false)
+  const [newPassword, setNewPassword] = useState<string | null>(null)
+  const [passwordCopied, setPasswordCopied] = useState(false)
 
   const {
     register,
@@ -100,11 +103,35 @@ export function EditSpecialistModal({
     if (!specialist?.auth_id) return
 
     try {
-      await resetPassword.mutateAsync(specialist.auth_id)
-      setShowResetPasswordModal(false)
+      setNewPassword(null)
+      setPasswordCopied(false)
+      const result = await resetPassword.mutateAsync(specialist.auth_id)
+      setNewPassword(result.tempPassword)
     } catch (error) {
       console.error('Error resetting password:', error)
     }
+  }
+
+  const handleCopyPassword = async () => {
+    if (!newPassword) return
+
+    try {
+      await navigator.clipboard.writeText(newPassword)
+      setPasswordCopied(true)
+      toast.success('Senha copiada para a área de transferência!')
+      setTimeout(() => setPasswordCopied(false), 2000)
+    } catch (error) {
+      console.error('Error copying password:', error)
+      toast.error('Erro ao copiar senha')
+    }
+  }
+
+  const handleCloseResetPasswordModal = (open: boolean) => {
+    if (!open) {
+      setNewPassword(null)
+      setPasswordCopied(false)
+    }
+    setShowResetPasswordModal(open)
   }
 
   if (!specialist) return null
@@ -204,16 +231,82 @@ export function EditSpecialistModal({
         </DialogContent>
       </Dialog>
 
-      <ConfirmModal
-        open={showResetPasswordModal}
-        onOpenChange={setShowResetPasswordModal}
-        onConfirm={handleResetPassword}
-        variant="warning"
-        title="Resetar Senha"
-        description="Uma nova senha temporária será gerada e exibida. O especialista precisará alterá-la no próximo login."
-        confirmText="Resetar Senha"
-        cancelText="Cancelar"
-      />
+      <Dialog open={showResetPasswordModal} onOpenChange={handleCloseResetPasswordModal}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Resetar Senha</DialogTitle>
+            <DialogDescription>
+              {newPassword
+                ? 'Uma nova senha temporária foi gerada. Copie-a e compartilhe com o especialista.'
+                : 'Uma nova senha temporária será gerada e exibida. O especialista precisará alterá-la no próximo login.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {resetPassword.isPending ? (
+            <div className="flex flex-col items-center justify-center py-8 space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <p className="text-sm text-muted-foreground">Gerando nova senha...</p>
+            </div>
+          ) : newPassword ? (
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="new-password">Nova Senha Temporária</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="new-password"
+                    value={newPassword}
+                    readOnly
+                    className="font-mono bg-muted"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={handleCopyPassword}
+                    className="flex-shrink-0"
+                  >
+                    {passwordCopied ? (
+                      <Check className="h-4 w-4 text-green-600" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Clique no botão de copiar para copiar a senha para a área de transferência.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="py-4">
+              <p className="text-sm text-muted-foreground">
+                Ao confirmar, uma nova senha temporária será gerada e exibida aqui.
+              </p>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleCloseResetPasswordModal(false)}
+              disabled={resetPassword.isPending}
+            >
+              {newPassword ? 'Fechar' : 'Cancelar'}
+            </Button>
+            {!newPassword && (
+              <Button
+                type="button"
+                onClick={handleResetPassword}
+                disabled={resetPassword.isPending}
+              >
+                {resetPassword.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Resetar Senha
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }
