@@ -27,7 +27,9 @@ const SpecialistProfile = lazy(() => import('./pages/specialist/profile'))
 const AdminDashboard = lazy(() => import('./pages/admin/dashboard'))
 const AdminClients = lazy(() => import('./pages/admin/clients'))
 const AdminSpecialists = lazy(() => import('./pages/admin/specialists'))
+const AdminCalls = lazy(() => import('./pages/admin/calls'))
 const AdminMetrics = lazy(() => import('./pages/admin/metrics'))
+const SpecialistMetrics = lazy(() => import('./pages/admin/specialist-metrics'))
 const AdminSettings = lazy(() => import('./pages/admin/settings'))
 
 // Loading fallback
@@ -71,7 +73,9 @@ function App() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/clients" element={<AdminClients />} />
           <Route path="/admin/specialists" element={<AdminSpecialists />} />
+          <Route path="/admin/calls" element={<AdminCalls />} />
           <Route path="/admin/metrics" element={<AdminMetrics />} />
+          <Route path="/admin/metrics/:specialistId" element={<SpecialistMetrics />} />
           <Route path="/admin/settings" element={<AdminSettings />} />
 
           {/* Default redirect */}

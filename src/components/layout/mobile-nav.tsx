@@ -9,6 +9,7 @@ import {
   Building2,
   BarChart3,
   CalendarClock,
+  PhoneCall,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types'
@@ -37,6 +38,7 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Clientes', href: '/admin/clients', icon: Users },
     { label: 'Especialistas', href: '/admin/specialists', icon: Building2 },
+    { label: 'Calls', href: '/admin/calls', icon: PhoneCall },
     { label: 'Métricas', href: '/admin/metrics', icon: BarChart3 },
     { label: 'Configurações', href: '/admin/settings', icon: Settings },
   ],
@@ -62,14 +64,26 @@ export function MobileNav({ role }: MobileNavProps) {
               key={item.href}
               to={item.href}
               className={cn(
-                'flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium transition-colors',
+                'group flex flex-1 flex-col items-center gap-1 py-3 text-xs font-medium transition-all duration-200',
                 isActive
                   ? 'text-primary'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              <Icon className="h-5 w-5" />
-              <span className="truncate">{item.label}</span>
+              <div className={cn(
+                'transition-transform duration-200',
+                isActive || 'group-hover:-translate-y-1'
+              )}>
+                <Icon className="h-5 w-5" />
+              </div>
+              <span className={cn(
+                'truncate transition-all duration-200',
+                isActive 
+                  ? 'opacity-100 max-h-4' 
+                  : 'opacity-0 max-h-0 group-hover:opacity-100 group-hover:max-h-4'
+              )}>
+                {item.label}
+              </span>
             </Link>
           )
         })}

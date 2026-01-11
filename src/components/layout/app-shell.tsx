@@ -21,7 +21,7 @@ export function AppShell({ role, children }: AppShellProps) {
         <Header />
 
         {/* Page Content */}
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="flex-1 px-4 py-6 pb-20 sm:px-6 lg:px-8 lg:pb-6">
           {children}
         </main>
       </div>
