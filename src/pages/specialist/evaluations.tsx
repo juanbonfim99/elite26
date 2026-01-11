@@ -5,8 +5,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { PageHeader } from '@/components/shared/page-header'
 import { EvaluationCard } from '@/components/calls/evaluation-card'
 import { StatCard } from '@/components/shared/stat-card'
-import { DatePickerWithRange } from '@/components/ui/date-picker-with-range'
-import type { DateRange } from 'react-day-picker'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { EmptyState } from '@/components/shared/empty-state'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -17,13 +16,14 @@ import {
   Calendar,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { parseDate, getLocalTimeZone, type CalendarDate, type RangeValue } from '@internationalized/date'
 
 export default function SpecialistEvaluationsPage() {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
 
-  // Estado para filtro de data
-  const [dateRange, setDateRange] = useState<DateRange | undefined>()
+  // Estado para filtro de data usando React Aria
+  const [dateRange, setDateRange] = useState<RangeValue<CalendarDate> | null>(null)
 
   // Para debug: se não conseguir dados do user, usar ID fixo
   const specialistId = user?.id || 'e1a3a028-314b-47d4-ad11-496eb053986b'
@@ -42,19 +42,25 @@ export default function SpecialistEvaluationsPage() {
 
   // Filtrar baseado no filtro de data
   const filteredEvaluations = useMemo(() => {
-    if (!dateRange?.from && !dateRange?.to) return evaluatedCalls
+    if (!dateRange?.start && !dateRange?.end) return evaluatedCalls
 
     return evaluatedCalls.filter(call => {
       const callDate = new Date(call.scheduled_at)
-      const from = dateRange.from
-      const to = dateRange.to
+      const callCalendarDate = parseDate(
+        callDate.toISOString().split('T')[0]
+      )
+      const start = dateRange.start
+      const end = dateRange.end
 
-      if (from && to) {
-        return callDate >= from && callDate <= to
-      } else if (from) {
-        return callDate >= from
-      } else if (to) {
-        return callDate <= to
+      if (start && end) {
+        return (
+          callCalendarDate.compare(start) >= 0 &&
+          callCalendarDate.compare(end) <= 0
+        )
+      } else if (start) {
+        return callCalendarDate.compare(start) >= 0
+      } else if (end) {
+        return callCalendarDate.compare(end) <= 0
       }
 
       return true
@@ -160,9 +166,9 @@ export default function SpecialistEvaluationsPage() {
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Filtrar por período:</span>
               </div>
-              <DatePickerWithRange
-                date={dateRange}
-                onDateChange={setDateRange}
+              <DateRangePicker
+                value={dateRange}
+                onChange={setDateRange}
               />
             </div>
 
@@ -209,7 +215,7 @@ export default function SpecialistEvaluationsPage() {
               icon={Star}
               title="Nenhuma avaliação encontrada"
               description={
-                dateRange?.from || dateRange?.to
+                dateRange?.start || dateRange?.end
                   ? "Tente ajustar o filtro de período"
                   : "Seus clientes ainda não avaliaram nenhuma consultoria"
               }

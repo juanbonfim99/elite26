@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { Call } from '@/types'
+import { parseDate, getLocalTimeZone } from '@internationalized/date'
 
 export default function SpecialistCallsPage() {
   const { user, loading } = useAuth()
@@ -48,7 +49,10 @@ export default function SpecialistCallsPage() {
     return Object.keys(advancedFilters).some(key => {
       const value = advancedFilters[key as keyof SearchFilters]
       if (Array.isArray(value)) return value.length > 0
-      if (key === 'dateRange' && value) return (value as any).from || (value as any).to
+      if (key === 'dateRange' && value) {
+        const range = value as any
+        return range?.start || range?.end
+      }
       return value !== undefined && value !== ''
     })
   }, [advancedFilters])
@@ -130,8 +134,22 @@ export default function SpecialistCallsPage() {
     if (advancedFilters.dateRange) {
       filtered = filtered.filter(call => {
         const callDate = new Date(call.scheduled_at)
-        return callDate >= advancedFilters.dateRange!.from! &&
-               callDate <= advancedFilters.dateRange!.to!
+        const callCalendarDate = parseDate(callDate.toISOString().split('T')[0])
+        const start = advancedFilters.dateRange!.start
+        const end = advancedFilters.dateRange!.end
+
+        if (start && end) {
+          return (
+            callCalendarDate.compare(start) >= 0 &&
+            callCalendarDate.compare(end) <= 0
+          )
+        } else if (start) {
+          return callCalendarDate.compare(start) >= 0
+        } else if (end) {
+          return callCalendarDate.compare(end) <= 0
+        }
+
+        return true
       })
     }
 

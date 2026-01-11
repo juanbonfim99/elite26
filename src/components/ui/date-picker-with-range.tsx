@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { Calendar as CalendarIcon } from "lucide-react"
@@ -23,6 +24,22 @@ export function DatePickerWithRange({
   onDateChange,
   className,
 }: DatePickerWithRangeProps) {
+  const [tempDate, setTempDate] = useState<DateRange | undefined>(date)
+
+  // Sincronizar estado interno com externo
+  useEffect(() => {
+    setTempDate(date)
+  }, [date])
+
+  const handleDateChange = (newDate: DateRange | undefined) => {
+    setTempDate(newDate)
+
+    // Só aplicar filtro quando ambas as datas estiverem selecionadas ou quando limpar
+    if (!newDate || (newDate.from && newDate.to)) {
+      onDateChange(newDate)
+    }
+  }
+
   return (
     <div className={cn("grid gap-2", className)}>
       <Popover>
@@ -54,9 +71,9 @@ export function DatePickerWithRange({
           <Calendar
             initialFocus
             mode="range"
-            defaultMonth={date?.from}
-            selected={date}
-            onSelect={onDateChange}
+            defaultMonth={tempDate?.from}
+            selected={tempDate}
+            onSelect={handleDateChange}
             numberOfMonths={2}
             locale={ptBR}
           />

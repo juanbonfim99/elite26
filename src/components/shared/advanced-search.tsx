@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
-import { DatePickerWithRange } from '@/components/ui/date-picker-with-range'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { Badge } from '@/components/ui/badge'
 import {
   Search,
@@ -27,13 +27,13 @@ import {
   User,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { DateRange } from 'react-day-picker'
 import type { CallStatus, ProductType } from '@/types'
+import type { CalendarDate, RangeValue } from '@internationalized/date'
 
 export interface SearchFilters {
   searchQuery?: string
   status?: CallStatus[]
-  dateRange?: DateRange
+  dateRange?: RangeValue<CalendarDate> | null
   productTypes?: ProductType[]
   timeRange?: {
     start: string
@@ -131,13 +131,16 @@ export function AdvancedSearch({
   const hasActiveFilters = Object.keys(filters).some(key => {
     const value = filters[key as keyof SearchFilters]
     if (Array.isArray(value)) return value.length > 0
-    if (key === 'dateRange' && value) return (value as DateRange).from || (value as DateRange).to
+    if (key === 'dateRange' && value) {
+      const range = value as RangeValue<CalendarDate> | null
+      return range?.start || range?.end
+    }
     return value !== undefined && value !== ''
   })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" style={{ overflowX: 'visible' }}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Filter className="h-5 w-5" />
@@ -222,9 +225,9 @@ export function AdvancedSearch({
               <Calendar className="h-4 w-4" />
               Período
             </Label>
-            <DatePickerWithRange
-              date={tempFilters.dateRange}
-              onDateChange={(dateRange) => updateFilter('dateRange', dateRange)}
+            <DateRangePicker
+              value={tempFilters.dateRange || null}
+              onChange={(dateRange) => updateFilter('dateRange', dateRange)}
             />
           </div>
 
@@ -271,14 +274,14 @@ export function AdvancedSearch({
                   Avaliação mínima (estrelas)
                 </Label>
                 <Select
-                  value={tempFilters.clientRating?.toString() || ''}
-                  onValueChange={(value) => updateFilter('clientRating', value ? parseInt(value) : undefined)}
+                  value={tempFilters.clientRating?.toString() || 'all'}
+                  onValueChange={(value) => updateFilter('clientRating', value === 'all' ? undefined : parseInt(value))}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Qualquer avaliação" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Qualquer avaliação</SelectItem>
+                    <SelectItem value="all">Qualquer avaliação</SelectItem>
                     <SelectItem value="1">1+ estrelas</SelectItem>
                     <SelectItem value="2">2+ estrelas</SelectItem>
                     <SelectItem value="3">3+ estrelas</SelectItem>

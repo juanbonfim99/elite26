@@ -65,7 +65,10 @@ export default function SpecialistClientsPage() {
     return Object.keys(advancedFilters).some(key => {
       const value = advancedFilters[key as keyof SearchFilters]
       if (Array.isArray(value)) return value.length > 0
-      if (key === 'dateRange' && value) return (value as any).from || (value as any).to
+      if (key === 'dateRange' && value) {
+        const range = value as any
+        return range?.start || range?.end
+      }
       return value !== undefined && value !== ''
     }) || searchQuery.trim() !== ''
   }, [advancedFilters, searchQuery])
