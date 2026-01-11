@@ -109,22 +109,71 @@ export function useUpdateSpecialist() {
 
   return useMutation({
     mutationFn: async (data: UpdateSpecialistData) => {
-      const { data: updated, error } = await supabase
+      console.log('🔄 [useUpdateSpecialist] Updating specialist:', data)
+      
+      // Preparar objeto de atualização apenas com campos que foram fornecidos
+      const updateData: any = {}
+      if (data.name !== undefined && data.name !== null) {
+        updateData.name = data.name
+      }
+      if (data.phone !== undefined) {
+        updateData.phone = data.phone || null
+      }
+      if (data.whatsapp_number !== undefined) {
+        updateData.whatsapp_number = data.whatsapp_number || null
+      }
+
+      // Verificar se há algo para atualizar
+      if (Object.keys(updateData).length === 0) {
+        console.warn('⚠️ [useUpdateSpecialist] No fields to update')
+        throw new Error('Nenhum campo para atualizar')
+      }
+
+      console.log('📝 [useUpdateSpecialist] Update data:', updateData)
+
+      // Primeiro, fazer o update
+      const { error: updateError, count } = await supabase
         .from('users')
-        .update({
-          name: data.name,
-          phone: data.phone,
-          whatsapp_number: data.whatsapp_number,
-        })
+        .update(updateData)
         .eq('id', data.id)
-        .select()
+        .eq('role', 'specialist')
+
+      if (updateError) {
+        console.error('❌ [useUpdateSpecialist] Update error:', updateError)
+        throw updateError
+      }
+
+      console.log('✅ [useUpdateSpecialist] Update successful, rows affected:', count)
+
+      // Depois, buscar o usuário atualizado
+      const { data: updated, error: selectError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', data.id)
+        .eq('role', 'specialist')
         .single()
 
-      if (error) throw error
+      if (selectError) {
+        console.error('❌ [useUpdateSpecialist] Select error:', selectError)
+        throw selectError
+      }
+      if (!updated) {
+        console.error('❌ [useUpdateSpecialist] User not found after update')
+        throw new Error('Usuário não encontrado após atualização')
+      }
+
+      console.log('✅ [useUpdateSpecialist] User retrieved:', updated.id)
       return updated as User
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      console.log('✅ [useUpdateSpecialist] onSuccess, invalidating queries...')
+      // Invalidar todas as queries relacionadas a especialistas
       queryClient.invalidateQueries({ queryKey: ['admin', 'specialists'] })
+      // Invalidar queries de métricas que podem incluir este especialista
+      queryClient.invalidateQueries({ queryKey: ['admin', 'specialist-metrics'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'specialist-detailed-metrics'] })
+      // Forçar refetch da lista de especialistas
+      queryClient.refetchQueries({ queryKey: ['admin', 'specialists'] })
       toast.success('Especialista atualizado com sucesso!')
     },
     onError: (error: any) => {

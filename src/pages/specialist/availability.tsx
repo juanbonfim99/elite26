@@ -60,6 +60,12 @@ export default function SpecialistAvailabilityPage() {
     return null
   }
 
+  // Redirecionar especialistas suspensos
+  if (user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
+  }
+
   const handleAddBlock = async (
     dayOfWeek: DayOfWeek,
     data: { start_time: string; end_time: string }

@@ -23,6 +23,12 @@ export default function SpecialistSettingsPage() {
     return null
   }
 
+  // Redirecionar especialistas suspensos
+  if (user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
+  }
+
   const tabs = [
     { id: 'profile' as Tab, label: 'Meu Perfil', icon: User },
     { id: 'calendar' as Tab, label: 'Google Calendar', icon: Calendar },

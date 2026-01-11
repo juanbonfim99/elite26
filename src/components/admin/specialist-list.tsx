@@ -8,7 +8,7 @@ import { useAdminSpecialists } from '@/hooks/use-admin-specialists'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
 import { useCalls } from '@/hooks/use-calls'
-import { Search, Edit, Eye, Plus, MoreVertical, Calendar, Settings, Filter } from 'lucide-react'
+import { Search, Edit, Eye, Plus, MoreVertical, Calendar, Settings, Filter, CheckCircle } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +33,7 @@ interface SpecialistListProps {
   onEditSpecialist: (specialist: User) => void
   onConfigureAvailability: (specialist: User) => void
   onSuspendSpecialist: (specialist: User) => void
+  onReactivateSpecialist?: (specialist: User) => void
   onUnavailableSpecialist?: (specialist: User) => void
 }
 
@@ -42,6 +43,7 @@ export function SpecialistList({
   onEditSpecialist,
   onConfigureAvailability,
   onSuspendSpecialist,
+  onReactivateSpecialist,
   onUnavailableSpecialist,
 }: SpecialistListProps) {
   const [search, setSearch] = useState('')
@@ -178,13 +180,14 @@ export function SpecialistList({
       {/* Lista */}
       <div className="space-y-2">
         {specialists.map((specialist) => (
-          <SpecialistRow
+            <SpecialistRow
             key={specialist.id}
             specialist={specialist}
             onViewDetails={onViewDetails}
             onEdit={onEditSpecialist}
             onConfigureAvailability={onConfigureAvailability}
             onSuspend={onSuspendSpecialist}
+            onReactivate={onReactivateSpecialist}
             onUnavailable={onUnavailableSpecialist}
           />
         ))}
@@ -199,6 +202,7 @@ interface SpecialistRowProps {
   onEdit: (specialist: User) => void
   onConfigureAvailability: (specialist: User) => void
   onSuspend: (specialist: User) => void
+  onReactivate?: (specialist: User) => void
   onUnavailable?: (specialist: User) => void
 }
 
@@ -208,6 +212,7 @@ function SpecialistRow({
   onEdit,
   onConfigureAvailability,
   onSuspend,
+  onReactivate,
   onUnavailable,
 }: SpecialistRowProps) {
   const { data: subscriptions } = useSubscriptions({ specialistId: specialist.id, status: 'active' })
@@ -283,6 +288,15 @@ function SpecialistRow({
                   <DropdownMenuItem onClick={() => onUnavailable(specialist)}>
                     <Settings className="mr-2 h-4 w-4" />
                     Marcar Indisponível
+                  </DropdownMenuItem>
+                )}
+                {specialist.status === 'suspended' && onReactivate && (
+                  <DropdownMenuItem
+                    onClick={() => onReactivate(specialist)}
+                    className="text-green-600 dark:text-green-400"
+                  >
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Reativar
                   </DropdownMenuItem>
                 )}
                 {specialist.status !== 'suspended' && (

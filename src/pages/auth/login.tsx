@@ -54,19 +54,28 @@ export default function LoginPage() {
 
       console.log('Login bem-sucedido, buscando dados do usuário...')
 
-      // Get user data to determine role
+      // Get user data to determine role and status
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('role')
+        .select('role, status')
         .eq('auth_id', authData.user.id)
         .single()
 
       if (userError) throw userError
 
-      console.log('Usuário encontrado, role:', userData.role)
+      if (!userData) throw new Error('Dados do usuário não encontrados')
 
-      // Redirect based on role
-      switch (userData.role) {
+      const user = userData as any
+
+      console.log('Usuário encontrado, role:', user.role, 'status:', user.status)
+
+      // Redirect based on role and status
+      if (user.role === 'specialist' && user.status === 'suspended') {
+        navigate('/specialist/suspended')
+        return
+      }
+
+      switch (user.role) {
         case 'client':
           navigate('/client')
           break

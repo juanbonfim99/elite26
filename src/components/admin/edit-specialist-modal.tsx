@@ -69,19 +69,30 @@ export function EditSpecialistModal({
   }, [specialist, open, reset])
 
   const onSubmit = async (data: EditSpecialistForm) => {
-    if (!specialist) return
+    if (!specialist) {
+      console.error('❌ [EditSpecialistModal] No specialist provided')
+      return
+    }
+
+    console.log('🔄 [EditSpecialistModal] Submitting form:', data)
 
     try {
-      await updateSpecialist.mutateAsync({
+      const updateData: any = {
         id: specialist.id,
         name: data.name,
-        phone: data.phone || undefined,
-        whatsapp_number: data.whatsapp_number || undefined,
-      })
+        phone: data.phone || null,
+        whatsapp_number: data.whatsapp_number || null,
+      }
+
+      console.log('📝 [EditSpecialistModal] Update data to send:', updateData)
+
+      const result = await updateSpecialist.mutateAsync(updateData)
+      console.log('✅ [EditSpecialistModal] Update successful:', result)
       onOpenChange(false)
       onSuccess?.()
     } catch (error) {
-      console.error('Error updating specialist:', error)
+      console.error('❌ [EditSpecialistModal] Error updating specialist:', error)
+      // O toast de erro já é mostrado pelo hook
     }
   }
 

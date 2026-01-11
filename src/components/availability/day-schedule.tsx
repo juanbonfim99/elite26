@@ -11,6 +11,10 @@ import { TimeBlockForm } from './time-block-form'
 import { ConfirmModal } from '@/components/shared/confirm-modal'
 import { Plus, Trash2, Copy, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
+import { Badge } from '@/components/ui/badge'
+import { useAuth } from '@/hooks/use-auth'
 import type { SpecialistAvailability, DayOfWeek } from '@/types'
 
 const MAX_BLOCKS_PER_DAY = 3
@@ -46,6 +50,7 @@ export function DaySchedule({
   onCopyFromDay,
   onResetDay,
 }: DayScheduleProps) {
+  const { user } = useAuth()
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
   const [resetModalOpen, setResetModalOpen] = useState(false)
@@ -111,25 +116,29 @@ export function DaySchedule({
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+    <Card className="overflow-hidden">
+      <CardContent className="p-4 space-y-3">
+        {/* Nome dos dias */}
         <div className="flex items-center gap-2">
           <CardTitle className="text-base font-medium">{dayLabel}</CardTitle>
           {blocks.length > 0 && (
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-muted-foreground whitespace-nowrap">
               ({blocks.length}/{MAX_BLOCKS_PER_DAY})
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+
+        {/* Botões */}
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
           {blocks.length > 0 && (
             <Button
               variant="ghost"
               size="sm"
               onClick={handleResetClick}
-              className="h-8 text-destructive hover:text-destructive"
+              className="h-8 text-destructive hover:text-destructive w-full sm:w-auto"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4 sm:mr-0 mr-2" />
+              <span className="sm:hidden">Limpar</span>
             </Button>
           )}
           {daysWithBlocks.length > 0 && (
@@ -138,9 +147,10 @@ export function DaySchedule({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-8"
+                  className="h-8 w-full sm:w-auto"
                 >
-                  <Copy className="h-4 w-4" />
+                  <Copy className="h-4 w-4 sm:mr-0 mr-2" />
+                  <span className="sm:hidden">Copiar</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -159,41 +169,75 @@ export function DaySchedule({
             variant="outline"
             size="sm"
             onClick={handleAddClick}
-            className="h-8"
+            className="h-8 w-full sm:w-auto whitespace-nowrap"
             disabled={!canAddMore}
           >
-            <Plus className="h-4 w-4 mr-1" />
-            Adicionar
+            <Plus className="h-4 w-4 sm:mr-0 mr-1" />
+            <span className="sm:hidden">Adicionar</span>
           </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+
+        {/* Horários */}
         {blocks.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             Nenhum horário configurado
           </p>
         ) : (
           <div className="space-y-2">
-            {blocks.map((block) => (
-              <div
-                key={block.id}
-                className="flex items-center justify-between rounded-md border bg-muted/50 px-3 py-2"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium">
-                    {block.start_time.slice(0, 5)} - {block.end_time.slice(0, 5)}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDeleteClick(block.id)}
-                  className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+            {blocks.map((block) => {
+              const blockWithUser = block as any
+              const updatedByUser = blockWithUser.updated_by_user
+              const wasUpdatedByAdmin = updatedByUser && updatedByUser.role === 'admin'
+              const wasUpdatedByOther = updatedByUser && updatedByUser.id !== user?.id
+              
+              return (
+                <div
+                  key={block.id}
+                  className={`flex flex-col gap-1 rounded-md border px-3 py-2 ${
+                    wasUpdatedByAdmin
+                      ? 'bg-amber-50/50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-800'
+                      : 'bg-muted/50'
+                  }`}
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            ))}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium">
+                        {block.start_time.slice(0, 5)} - {block.end_time.slice(0, 5)}
+                      </span>
+                      {wasUpdatedByAdmin && (
+                        <Badge variant="outline" className="text-xs border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300">
+                          Admin
+                        </Badge>
+                      )}
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDeleteClick(block.id)}
+                      className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  {block.last_updated_at && (wasUpdatedByAdmin || wasUpdatedByOther) && (
+                    <div className="text-xs text-muted-foreground">
+                      {wasUpdatedByAdmin ? (
+                        <span className="text-amber-700 dark:text-amber-300">
+                          Modificado por administrador
+                        </span>
+                      ) : (
+                        <span>Atualizado por {updatedByUser?.name || 'outro usuário'}</span>
+                      )}
+                      {block.last_updated_at && (
+                        <span className="ml-1">
+                          em {format(new Date(block.last_updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
       </CardContent>

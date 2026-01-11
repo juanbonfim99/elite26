@@ -247,6 +247,12 @@ export default function SpecialistClientsPage() {
     return null
   }
 
+  // Redirecionar especialistas suspensos
+  if (user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
+  }
+
   const isLoading = loadingSubscriptions || loadingCalls
 
   return (

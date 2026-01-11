@@ -7,8 +7,10 @@ import { SpecialistList } from '@/components/admin/specialist-list'
 import { CreateSpecialistModal } from '@/components/admin/create-specialist-modal'
 import { EditSpecialistModal } from '@/components/admin/edit-specialist-modal'
 import { SuspendSpecialistModal } from '@/components/admin/suspend-specialist-modal'
+import { ReactivateSpecialistModal } from '@/components/admin/reactivate-specialist-modal'
 import { UnavailableSpecialistModal } from '@/components/admin/unavailable-specialist-modal'
 import { SpecialistDetailsModal } from '@/components/admin/specialist-details-modal'
+import { ConfigureAvailabilityModal } from '@/components/admin/configure-availability-modal'
 import { useNavigate } from 'react-router-dom'
 import { UserPlus } from 'lucide-react'
 import type { User } from '@/types'
@@ -19,8 +21,10 @@ export default function AdminSpecialistsPage() {
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [suspendModalOpen, setSuspendModalOpen] = useState(false)
+  const [reactivateModalOpen, setReactivateModalOpen] = useState(false)
   const [unavailableModalOpen, setUnavailableModalOpen] = useState(false)
   const [detailsModalOpen, setDetailsModalOpen] = useState(false)
+  const [availabilityModalOpen, setAvailabilityModalOpen] = useState(false)
   const [selectedSpecialist, setSelectedSpecialist] = useState<User | null>(null)
 
   if (loading) return null
@@ -35,9 +39,8 @@ export default function AdminSpecialistsPage() {
   }
 
   const handleConfigureAvailability = (specialist: User) => {
-    // TODO: Navegar para página de disponibilidade do especialista
-    // Por enquanto, pode redirecionar para a página do especialista ou abrir modal
-    console.log('Configure availability for:', specialist)
+    setSelectedSpecialist(specialist)
+    setAvailabilityModalOpen(true)
   }
 
   const handleSuspend = (specialist: User) => {
@@ -48,6 +51,11 @@ export default function AdminSpecialistsPage() {
   const handleUnavailable = (specialist: User) => {
     setSelectedSpecialist(specialist)
     setUnavailableModalOpen(true)
+  }
+
+  const handleReactivate = (specialist: User) => {
+    setSelectedSpecialist(specialist)
+    setReactivateModalOpen(true)
   }
 
   return (
@@ -72,6 +80,7 @@ export default function AdminSpecialistsPage() {
         onEditSpecialist={handleEdit}
         onConfigureAvailability={handleConfigureAvailability}
         onSuspendSpecialist={handleSuspend}
+        onReactivateSpecialist={handleReactivate}
         onUnavailableSpecialist={handleUnavailable}
       />
 
@@ -103,6 +112,16 @@ export default function AdminSpecialistsPage() {
         }}
       />
 
+      <ReactivateSpecialistModal
+        open={reactivateModalOpen}
+        onOpenChange={setReactivateModalOpen}
+        specialist={selectedSpecialist}
+        onSuccess={() => {
+          setReactivateModalOpen(false)
+          setSelectedSpecialist(null)
+        }}
+      />
+
       <UnavailableSpecialistModal
         open={unavailableModalOpen}
         onOpenChange={setUnavailableModalOpen}
@@ -120,6 +139,15 @@ export default function AdminSpecialistsPage() {
         onEdit={() => {
           setDetailsModalOpen(false)
           setEditModalOpen(true)
+        }}
+      />
+
+      <ConfigureAvailabilityModal
+        open={availabilityModalOpen}
+        onOpenChange={setAvailabilityModalOpen}
+        specialist={selectedSpecialist}
+        onSuccess={() => {
+          setAvailabilityModalOpen(false)
         }}
       />
     </AppShell>

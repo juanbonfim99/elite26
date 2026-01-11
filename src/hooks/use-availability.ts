@@ -145,7 +145,10 @@ export function useAvailability(params?: UseAvailabilityParams) {
 
       const { data, error } = await supabase
         .from('specialist_availability')
-        .select('*')
+        .select(`
+          *,
+          updated_by_user:users!specialist_availability_last_updated_by_fkey(id, name, email, role)
+        `)
         .eq('specialist_id', params.specialistId)
         .eq('is_available', true)
         .order('day_of_week')

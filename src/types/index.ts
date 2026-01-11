@@ -91,6 +91,8 @@ export interface SpecialistAvailability {
   end_time: string
   is_available: boolean | null
   created_at: string | null
+  last_updated_by: string | null
+  last_updated_at: string | null
 }
 
 export interface SpecialistSubstitute {

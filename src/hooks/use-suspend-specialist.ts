@@ -42,8 +42,9 @@ export function useSuspendSpecialist() {
 
       if (cancelCallsError) throw cancelCallsError
 
-      // Incrementar remaining_calls das subscriptions afetadas
-      // Isso é feito via trigger no banco quando status muda para cancelled
+      // Aguardar trigger executar para incrementar remaining_calls das subscriptions afetadas
+      // O trigger increment_calls_on_cancel incrementa automaticamente remaining_calls quando uma call é cancelada
+      await new Promise(resolve => setTimeout(resolve, 500))
 
       return { success: true }
     },

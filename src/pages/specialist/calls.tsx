@@ -268,6 +268,12 @@ export default function SpecialistCallsPage() {
     return null
   }
 
+  // Redirecionar especialistas suspensos
+  if (user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
+  }
+
   return (
     <AppShell role="specialist">
       <PageHeader

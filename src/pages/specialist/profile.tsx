@@ -14,6 +14,12 @@ export default function SpecialistProfilePage() {
     return null
   }
 
+  // Redirecionar especialistas suspensos
+  if (user.status === 'suspended') {
+    navigate('/specialist/suspended')
+    return null
+  }
+
   return (
     <AppShell role="specialist">
       <PageHeader title="Meu Perfil" description="Gerencie suas informações" />

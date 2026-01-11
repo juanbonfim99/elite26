@@ -92,10 +92,20 @@ export function SuspendSpecialistModal({
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="leave" id="leave" />
                 <Label htmlFor="leave" className="font-normal cursor-pointer">
-                  Deixar sem especialista temporariamente
+                  Manter com o mesmo especialista
                 </Label>
               </div>
             </RadioGroup>
+            {transferOption === 'leave' && (
+              <p className="text-xs text-muted-foreground ml-6">
+                Os clientes permanecerão vinculados a este especialista suspenso até que sejam transferidos manualmente.
+              </p>
+            )}
+            {transferOption === 'transfer' && (
+              <p className="text-xs text-muted-foreground ml-6">
+                Todas as assinaturas ativas serão transferidas para o novo especialista selecionado.
+              </p>
+            )}
           </div>
 
           {transferOption === 'transfer' && (

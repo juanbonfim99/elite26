@@ -15,6 +15,7 @@ const ClientSchedule = lazy(() => import('./pages/client/schedule'))
 const ClientProfile = lazy(() => import('./pages/client/profile'))
 
 // Specialist pages (lazy loaded)
+const SpecialistSuspended = lazy(() => import('./pages/specialist/suspended'))
 const SpecialistDashboard = lazy(() => import('./pages/specialist/dashboard'))
 const SpecialistCalls = lazy(() => import('./pages/specialist/calls'))
 const SpecialistClients = lazy(() => import('./pages/specialist/clients'))
@@ -61,6 +62,7 @@ function App() {
           <Route path="/client/schedule" element={<ClientSchedule />} />
 
           {/* Specialist routes */}
+          <Route path="/specialist/suspended" element={<SpecialistSuspended />} />
           <Route path="/specialist" element={<SpecialistDashboard />} />
           <Route path="/specialist/calls" element={<SpecialistCalls />} />
           <Route path="/specialist/clients" element={<SpecialistClients />} />

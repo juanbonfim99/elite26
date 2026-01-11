@@ -12,6 +12,11 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
   return useQuery({
     queryKey: ['admin', 'specialist-detailed-metrics', params],
     queryFn: async () => {
+      // Validar specialistId
+      if (!params.specialistId || params.specialistId.trim() === '') {
+        throw new Error('specialistId é obrigatório')
+      }
+
       // Converter dateRange para Date
       let startDate: Date
       let endDate: Date | null = null
@@ -36,6 +41,7 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
         .single()
 
       if (specialistError) throw specialistError
+      if (!specialist) throw new Error('Especialista não encontrado')
 
       // Calls completadas no período com informações do cliente
       const { data: completedCalls, error: callsError } = await supabase
@@ -170,5 +176,6 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
         totalEvaluations: evaluations.length,
       }
     },
+    enabled: !!params.specialistId && params.specialistId.trim() !== '',
   })
 }
