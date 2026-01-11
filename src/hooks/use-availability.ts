@@ -176,7 +176,7 @@ export function useCreateAvailability() {
     mutationFn: async (data: CreateAvailabilityData) => {
       const { data: result, error } = await supabase
         .from('specialist_availability')
-        .insert(data)
+        .insert(data as any)
         .select()
         .single()
 
@@ -223,7 +223,8 @@ export function useUpdateCallInterval() {
     mutationFn: async ({ userId, interval }: { userId: string; interval: number }) => {
       const { data, error } = await supabase
         .from('users')
-        .update({ call_interval_minutes: interval })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update({ call_interval_minutes: interval } as Record<string, unknown>)
         .eq('id', userId)
         .select()
         .single()

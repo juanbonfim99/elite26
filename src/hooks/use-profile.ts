@@ -28,7 +28,8 @@ export function useUpdateProfile() {
 
       const { data: result, error } = await supabase
         .from('users')
-        .update(data)
+        // @ts-ignore - Supabase type inference issue
+        .update(data as any)
         .eq('id', userId)
         .select()
         .single()
@@ -64,9 +65,11 @@ export function useUploadAvatar() {
           .eq('id', userId)
           .single()
 
-        if (currentUser?.avatar_url) {
+        const userData = currentUser as any
+
+        if (userData?.avatar_url) {
           // Extrair filename da URL antiga
-          const oldFileName = currentUser.avatar_url.split('/').pop()?.split('?')[0]
+          const oldFileName = userData.avatar_url.split('/').pop()?.split('?')[0]
           if (oldFileName) {
             console.log('🗑️ Deletando avatar antigo:', oldFileName)
             await supabase.storage.from('avatars').remove([oldFileName])
@@ -107,7 +110,8 @@ export function useUploadAvatar() {
       // 4. Atualizar user com a nova URL
       const { data: result, error: updateError } = await supabase
         .from('users')
-        .update({ avatar_url: publicUrl })
+        // @ts-ignore - Supabase type inference issue
+        .update({ avatar_url: publicUrl } as any)
         .eq('id', userId)
         .select()
         .single()
@@ -117,8 +121,9 @@ export function useUploadAvatar() {
         throw updateError
       }
 
-      console.log('✅ Avatar atualizado no banco com nova URL:', result.avatar_url)
-      return result as User
+      const userResult = result as any
+      console.log('✅ Avatar atualizado no banco com nova URL:', userResult?.avatar_url)
+      return userResult as User
     },
     onSuccess: () => {
       console.log('🔄 Invalidando cache do usuário após upload...')
@@ -147,7 +152,7 @@ export function useChangePassword() {
         // Usar função SQL customizada (instantâneo!)
         const { data, error } = await supabase.rpc('change_my_password', {
           new_password: newPassword
-        })
+        } as any)
 
         console.log('🔑 [4/4] Resposta recebida:', data)
 

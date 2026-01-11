@@ -7,11 +7,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+// import { Badge } from '@/components/ui/badge' // Não usado
 import { Card, CardContent } from '@/components/ui/card'
 import { CallStatusBadge } from '@/components/calls/call-status-badge'
 import { Avatar } from '@/components/shared/avatar'
-import { ArrowRight, ExternalLink, Calendar, User, Mail, FileText } from 'lucide-react'
+import { ArrowRight, ExternalLink, Calendar, FileText } from 'lucide-react'
+// import { User, Mail } from 'lucide-react' // Não usado
 import type { Call } from '@/types'
 
 interface CallDetailsModalProps {

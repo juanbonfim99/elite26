@@ -4,12 +4,13 @@ import { ptBR } from 'date-fns/locale'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
+// import { Badge } from '@/components/ui/badge' // Não usado
 import { CallStatusBadge } from '@/components/calls/call-status-badge'
 import { useAdminCalls } from '@/hooks/use-admin-calls'
 import { useAdminSpecialists } from '@/hooks/use-admin-specialists'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Search, Eye, ArrowRight, X } from 'lucide-react'
+import { Search, Eye, ArrowRight } from 'lucide-react'
+// import { X } from 'lucide-react' // Não usado
 import {
   Select,
   SelectContent,

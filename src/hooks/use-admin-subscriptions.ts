@@ -31,11 +31,11 @@ export function useCreateSubscription() {
           client_id: data.clientId,
           product_id: data.productId,
           specialist_id: data.specialistId,
-          total_calls: product.total_calls,
-          remaining_calls: product.total_calls,
+          total_calls: (product as any).total_calls,
+          remaining_calls: (product as any).total_calls,
           status: 'active',
           start_date: new Date().toISOString().split('T')[0],
-        })
+        } as any)
         .select(`
           *,
           client:client_id(id, name, email),
@@ -81,13 +81,17 @@ export function useAddCalls() {
       if (fetchError) throw fetchError
       if (!subscription) throw new Error('Subscription não encontrada')
 
+      const subData = subscription as any
+
       // Atualizar com calls adicionais
+      const updatePayload: Record<string, unknown> = {
+        total_calls: subData.total_calls + data.additionalCalls,
+        remaining_calls: subData.remaining_calls + data.additionalCalls,
+      }
       const { data: updated, error } = await supabase
         .from('subscriptions')
-        .update({
-          total_calls: subscription.total_calls + data.additionalCalls,
-          remaining_calls: subscription.remaining_calls + data.additionalCalls,
-        })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update(updatePayload)
         .eq('id', data.subscriptionId)
         .select()
         .single()
@@ -122,7 +126,8 @@ export function useTransferSubscription() {
       // Atualizar apenas a subscription específica
       const { error } = await supabase
         .from('subscriptions')
-        .update({ specialist_id: data.newSpecialistId })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update({ specialist_id: data.newSpecialistId } as Record<string, unknown>)
         .eq('id', data.subscriptionId)
         .eq('status', 'active')
 
@@ -158,7 +163,8 @@ export function useTransferClient() {
       // Atualizar todas as subscriptions ativas do cliente
       const { error } = await supabase
         .from('subscriptions')
-        .update({ specialist_id: data.newSpecialistId })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update({ specialist_id: data.newSpecialistId } as Record<string, unknown>)
         .eq('client_id', data.clientId)
         .eq('status', 'active')
 

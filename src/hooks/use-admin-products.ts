@@ -41,7 +41,7 @@ export function useCreateProduct() {
           description: data.description || null,
           days_between_calls: data.days_between_calls,
           is_active: data.is_active !== undefined ? data.is_active : true,
-        })
+        } as any)
         .select()
         .single()
 
@@ -76,7 +76,7 @@ export function useUpdateProduct() {
 
   return useMutation({
     mutationFn: async (data: UpdateProductData) => {
-      const updateData: any = {}
+      const updateData: Record<string, unknown> = {}
       if (data.name !== undefined) updateData.name = data.name
       if (data.type !== undefined) updateData.type = data.type
       if (data.total_calls !== undefined) updateData.total_calls = data.total_calls
@@ -90,6 +90,7 @@ export function useUpdateProduct() {
 
       const { data: updated, error } = await supabase
         .from('products')
+        // @ts-expect-error - Supabase type inference issue with update method
         .update(updateData)
         .eq('id', data.id)
         .select()

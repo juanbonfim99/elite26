@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+// import { format } from 'date-fns' // Não usado
+// import { ptBR } from 'date-fns/locale' // Não usado
 import {
   Dialog,
   DialogContent,
@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+// import { Badge } from '@/components/ui/badge' // Não usado
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar } from '@/components/shared/avatar'
 import { SubscriptionCard } from '@/components/subscriptions/subscription-card'
@@ -39,7 +39,7 @@ export function ClientDetailsModal({
   const { data: subscriptions, isLoading: loadingSubscriptions } = useSubscriptions({
     clientId: client?.id,
   })
-  const { data: calls, isLoading: loadingCalls } = useCalls({
+  const { data: calls } = useCalls({
     clientId: client?.id,
   })
 

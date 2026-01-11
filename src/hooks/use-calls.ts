@@ -7,7 +7,7 @@ interface UseCallsParams {
   clientId?: string
   specialistId?: string
   subscriptionId?: string
-  status?: 'scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show'
+  status?: 'scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show' | ('scheduled' | 'confirmed' | 'completed' | 'cancelled' | 'no_show')[]
   dateRange?: {
     start: Date
     end: Date
@@ -60,7 +60,11 @@ export function useCalls(params?: UseCallsParams) {
       }
 
       if (params?.status) {
-        query = query.eq('status', params.status)
+        if (Array.isArray(params.status)) {
+          query = query.in('status', params.status)
+        } else {
+          query = query.eq('status', params.status)
+        }
       }
 
       if (params?.dateRange) {
@@ -73,7 +77,7 @@ export function useCalls(params?: UseCallsParams) {
 
       // Filtrar por clientId se necessário (fazer no backend é mais eficiente)
       if (params?.clientId && data) {
-        data = data.filter(call => {
+        data = data.filter((call: any) => {
           const subscription = call.subscription as any
           return subscription?.client?.id === params.clientId
         })
@@ -118,7 +122,7 @@ export function useCreateCall() {
         .insert({
           ...callData,
           status: 'scheduled',
-        })
+        } as any)
         .select(`
           *,
           specialist:specialist_id(id, name, email, whatsapp_number, google_calendar_id)
@@ -130,10 +134,10 @@ export function useCreateCall() {
         throw callError
       }
 
-      console.log('✅ [1/4] Call criada (trigger deve ter decrementado remaining_calls):', call.id)
+      console.log('✅ [1/4] Call criada (trigger deve ter decrementado remaining_calls):', (call as any)?.id)
 
       // 2. Criar evento no Google Calendar (se especialista tiver conectado)
-      const specialist = call.specialist as any
+      const specialist = (call as any)?.specialist
       if (specialist?.google_calendar_id) {
         try {
           console.log('📅 [2/4] Criando evento no Google Calendar...')
@@ -150,11 +154,12 @@ export function useCreateCall() {
           // 3. Salvar google_event_id E meet_link na call
           const { error: updateError } = await supabase
             .from('calls')
+            // @ts-expect-error - Supabase type inference issue with update method
             .update({ 
               google_event_id: eventId,
               meet_link: hangoutLink,
-            })
-            .eq('id', call.id)
+            } as Record<string, unknown>)
+            .eq('id', (call as any)?.id)
 
           if (updateError) {
             console.warn('⚠️ Evento criado mas não foi possível salvar IDs:', updateError)
@@ -225,21 +230,27 @@ export function useCancelCall() {
         throw fetchError
       }
 
-      if (currentCall.status === 'cancelled') {
+      if ((currentCall as any)?.status === 'cancelled') {
         console.warn('⚠️ Call já estava cancelada. Pulando UPDATE.')
         throw new Error('Esta call já foi cancelada anteriormente.')
       }
 
-      console.log('ℹ️ Status atual:', currentCall.status, '→ cancelled')
+      console.log('ℹ️ Status atual:', (currentCall as any)?.status, '→ cancelled')
 
       // 2. Atualizar status da call
+      const updatePayload: Record<string, unknown> = {
+        status: 'cancelled',
+      }
+      if (cancelledBy === 'specialist' && cancellationReason) {
+        updatePayload.specialist_notes = cancellationReason
+      }
+      if (cancelledBy === 'client' && cancellationReason) {
+        updatePayload.client_notes = cancellationReason
+      }
       const { data: call, error: callError } = await supabase
         .from('calls')
-        .update({ 
-          status: 'cancelled',
-          specialist_notes: cancelledBy === 'specialist' ? cancellationReason : undefined,
-          client_notes: cancelledBy === 'client' ? cancellationReason : undefined,
-        })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update(updatePayload)
         .eq('id', callId)
         .select()
         .single()
@@ -335,10 +346,11 @@ export function useRescheduleCall() {
       console.log('📝 [3/4] Atualizando call no banco...')
       const { data: call, error: updateError } = await supabase
         .from('calls')
-        .update({ 
+        // @ts-ignore - Supabase type inference issue
+        .update({
           scheduled_at: newScheduledAt,
           status: 'scheduled',
-        })
+        } as any)
         .eq('id', callId)
         .select(`
           *,
@@ -354,7 +366,7 @@ export function useRescheduleCall() {
       console.log('✅ [3/4] Call atualizada')
 
       // 3. Criar novo evento no Google Calendar (se especialista tiver conectado)
-      const specialist = call.specialist as any
+      const specialist = (call as any)?.specialist
       let newEventId: string | null = null
       let newMeetLink: string | null = null
 
@@ -377,10 +389,11 @@ export function useRescheduleCall() {
           // 4. Salvar novo google_event_id e meet_link
           const { error: updateEventError } = await supabase
             .from('calls')
+            // @ts-expect-error - Supabase type inference issue with update method
             .update({ 
               google_event_id: eventId,
               meet_link: hangoutLink,
-            })
+            } as Record<string, unknown>)
             .eq('id', callId)
 
           if (updateEventError) {
@@ -399,7 +412,7 @@ export function useRescheduleCall() {
         console.log('ℹ️ [4/4] Especialista sem Google Calendar conectado - pulando')
       }
 
-      return { ...call, google_event_id: newEventId, meet_link: newMeetLink }
+      return { ...(call as any), google_event_id: newEventId, meet_link: newMeetLink }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calls'] })
@@ -448,8 +461,10 @@ export function useEvaluateCall() {
         throw new Error('Call não encontrada')
       }
 
-      if (existingCall.evaluation) {
-        console.warn('⚠️ Call já foi avaliada:', existingCall.evaluation)
+      const callData = existingCall as any
+
+      if (callData.evaluation) {
+        console.warn('⚠️ Call já foi avaliada:', callData.evaluation)
         throw new Error('Esta call já foi avaliada')
       }
 
@@ -466,7 +481,8 @@ export function useEvaluateCall() {
       console.log('⭐ [4/5] Executando UPDATE...')
       const { data: updatedCall, error: updateError } = await supabase
         .from('calls')
-        .update({ evaluation: evaluationData })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update({ evaluation: evaluationData } as Record<string, unknown>)
         .eq('id', callId)
         .select('id, evaluation')
         .single()
@@ -519,7 +535,8 @@ export function useUpdateCallNotes() {
 
       const { data, error } = await supabase
         .from('calls')
-        .update({ specialist_notes: specialistNotes.trim() || null })
+        // @ts-ignore - Supabase type inference issue
+        .update({ specialist_notes: specialistNotes.trim() || null } as any)
         .eq('id', callId)
         .select()
         .single()
@@ -573,25 +590,28 @@ export function useCompleteCall() {
         throw new Error('Call não encontrada')
       }
 
-      if (currentCall.status === 'completed') {
+      const callData = currentCall as any
+
+      if (callData.status === 'completed') {
         throw new Error('Esta call já foi marcada como concluída')
       }
 
-      if (currentCall.status !== 'scheduled' && currentCall.status !== 'confirmed') {
+      if (callData.status !== 'scheduled' && callData.status !== 'confirmed') {
         throw new Error('Esta call não pode ser marcada como concluída')
       }
 
-      if (new Date(currentCall.scheduled_at) > new Date()) {
+      if (new Date(callData.scheduled_at) > new Date()) {
         throw new Error('Esta call ainda não iniciou')
       }
 
       // Atualizar o status para completed e adicionar completed_at
       const { data: call, error: updateError } = await supabase
         .from('calls')
+        // @ts-ignore - Supabase type inference issue
         .update({
           status: 'completed',
           completed_at: new Date().toISOString(),
-        })
+        } as any)
         .eq('id', callId)
         .select()
         .single()

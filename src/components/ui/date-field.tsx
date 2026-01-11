@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+// import React from 'react'; // Não usado
 import {
   DateField as AriaDateField,
   DateFieldProps as AriaDateFieldProps,
@@ -32,9 +32,15 @@ export function DateField<T extends DateValue>({
       className={cn('flex flex-col gap-1', props.className)}
     >
       {label && <Label>{label}</Label>}
-      <DateInput />
+      <DateInput>
+        {(segment) => <DateSegment segment={segment} />}
+      </DateInput>
       {description && <Description>{description}</Description>}
-      {errorMessage && <FieldError>{errorMessage}</FieldError>}
+      {errorMessage && (
+        <FieldError>
+          {typeof errorMessage === 'function' ? errorMessage({} as ValidationResult) : errorMessage}
+        </FieldError>
+      )}
     </AriaDateField>
   );
 }

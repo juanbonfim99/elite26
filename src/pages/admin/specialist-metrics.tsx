@@ -6,10 +6,17 @@ import { PageHeader } from '@/components/shared/page-header'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSpecialistDetailedMetrics } from '@/hooks/use-specialist-detailed-metrics'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
-import { today, startOfMonth, endOfMonth, getLocalTimeZone, type CalendarDate, type RangeValue } from '@internationalized/date'
+import { today, startOfMonth, endOfMonth, getLocalTimeZone, type CalendarDate } from '@internationalized/date'
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatCard } from '@/components/shared/stat-card'
-import { Star, PhoneCall, Users, TrendingUp, ArrowLeft, User, Calendar, Clock } from 'lucide-react'
+import { Star, PhoneCall, Users, TrendingUp, ArrowLeft, User, Calendar } from 'lucide-react'
+// import { Clock } from 'lucide-react' // Não usado
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -78,7 +85,7 @@ export default function SpecialistMetricsPage() {
   return (
     <AppShell role="admin">
       <PageHeader
-        title={metrics?.specialist?.name || 'Métricas do Especialista'}
+        title={(metrics?.specialist as any)?.name || 'Métricas do Especialista'}
         description="Análise detalhada de performance"
         action={
           <Button variant="outline" onClick={() => navigate('/admin/metrics')}>
@@ -202,8 +209,8 @@ export default function SpecialistMetricsPage() {
               {metrics.evaluations.length > 0 ? (
                 <div className="space-y-4">
                   {metrics.evaluations
-                    .sort((a, b) => new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime())
-                    .map((evaluation) => {
+                    .sort((a: any, b: any) => new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime())
+                    .map((evaluation: any) => {
                       // Debug: verificar dados do cliente
                       const clientName = evaluation.client?.name || 'Cliente não identificado'
                       const clientEmail = evaluation.client?.email || ''

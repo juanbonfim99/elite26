@@ -52,10 +52,13 @@ export default function AdminClientsPage() {
     setTransferClientModalOpen(true)
   }
 
+  // ON HOLD - não usado atualmente
+  /*
   const handleAddCalls = (subscription: Subscription) => {
     setSelectedSubscription(subscription)
     setAddCallsModalOpen(true)
   }
+  */
 
   return (
     <AppShell role="admin">

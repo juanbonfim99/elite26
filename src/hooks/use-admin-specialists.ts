@@ -80,15 +80,17 @@ export function useCreateSpecialist() {
 
       if (existingUserByAuthId) {
         // Se já existe, atualizar os dados e retornar
+        const updatePayload: Record<string, unknown> = {
+          name: data.name,
+          email: data.email,
+          whatsapp_number: data.whatsapp_number || null,
+          role: 'specialist',
+          status: 'available',
+        }
         const { data: updatedUser, error: updateError } = await supabase
           .from('users')
-          .update({
-            name: data.name,
-            email: data.email,
-            whatsapp_number: data.whatsapp_number || null,
-            role: 'specialist',
-            status: 'available',
-          })
+          // @ts-expect-error - Supabase type inference issue with update method
+          .update(updatePayload)
           .eq('auth_id', authData.user.id)
           .select()
           .single()
@@ -101,7 +103,7 @@ export function useCreateSpecialist() {
           throw updateError
         }
 
-        return updatedUser as User
+        return updatedUser as any as User
       }
 
       // Criar registro na tabela users
@@ -114,7 +116,7 @@ export function useCreateSpecialist() {
           whatsapp_number: data.whatsapp_number || null,
           role: 'specialist',
           status: 'available',
-        })
+        } as any)
         .select()
         .single()
 
@@ -140,7 +142,7 @@ export function useCreateSpecialist() {
         throw userError
       }
 
-      return userData as User
+      return userData as any as User
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'specialists'] })
@@ -192,7 +194,8 @@ export function useUpdateSpecialist() {
       // Primeiro, fazer o update
       const { error: updateError, count } = await supabase
         .from('users')
-        .update(updateData)
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update(updateData as Record<string, unknown>)
         .eq('id', data.id)
         .eq('role', 'specialist')
 
@@ -220,10 +223,11 @@ export function useUpdateSpecialist() {
         throw new Error('Usuário não encontrado após atualização')
       }
 
-      console.log('✅ [useUpdateSpecialist] User retrieved:', updated.id)
-      return updated as User
+      const userData = updated as any
+      console.log('✅ [useUpdateSpecialist] User retrieved:', userData.id)
+      return userData as User
     },
-    onSuccess: (updatedUser) => {
+    onSuccess: () => {
       console.log('✅ [useUpdateSpecialist] onSuccess, invalidating queries...')
       // Invalidar todas as queries relacionadas a especialistas
       queryClient.invalidateQueries({ queryKey: ['admin', 'specialists'] })

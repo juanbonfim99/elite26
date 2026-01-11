@@ -14,14 +14,14 @@ import { EmptyState } from '@/components/shared/empty-state'
 import {
   User,
   Building2,
-  Clock,
   Calendar as CalendarIcon,
   Star,
   Video,
   Package,
-  MessageSquare,
   FileText,
   X,
+  // Clock, // Não usado
+  // MessageSquare, // Não usado
   UserCheck,
   Briefcase
 } from 'lucide-react'

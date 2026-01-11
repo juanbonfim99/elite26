@@ -5,12 +5,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Avatar } from '@/components/shared/avatar'
-import { Badge } from '@/components/ui/badge'
+// import { Badge } from '@/components/ui/badge' // Não usado
 import { useAdminClients } from '@/hooks/use-admin-clients'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
 import { useCalls } from '@/hooks/use-calls'
 import { useDebounce } from '@/hooks/use-debounce'
-import { Search, Edit, Eye, Plus, MoreVertical } from 'lucide-react'
+import { Search, Edit, Eye, MoreVertical } from 'lucide-react'
+// import { Plus } from 'lucide-react' // Não usado
 import {
   DropdownMenu,
   DropdownMenuContent,

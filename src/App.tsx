@@ -19,6 +19,7 @@ const SpecialistSuspended = lazy(() => import('./pages/specialist/suspended'))
 const SpecialistDashboard = lazy(() => import('./pages/specialist/dashboard'))
 const SpecialistCalls = lazy(() => import('./pages/specialist/calls'))
 const SpecialistClients = lazy(() => import('./pages/specialist/clients'))
+const SpecialistClientDetail = lazy(() => import('./pages/specialist/client-detail'))
 const SpecialistEvaluations = lazy(() => import('./pages/specialist/evaluations'))
 const SpecialistAvailability = lazy(() => import('./pages/specialist/availability'))
 const SpecialistSettings = lazy(() => import('./pages/specialist/settings'))
@@ -70,6 +71,7 @@ function App() {
           <Route path="/specialist" element={<SpecialistDashboard />} />
           <Route path="/specialist/calls" element={<SpecialistCalls />} />
           <Route path="/specialist/clients" element={<SpecialistClients />} />
+          <Route path="/specialist/clients/:clientId" element={<SpecialistClientDetail />} />
           <Route path="/specialist/evaluations" element={<SpecialistEvaluations />} />
           <Route path="/specialist/availability" element={<SpecialistAvailability />} />
           <Route path="/specialist/settings" element={<SpecialistSettings />} />

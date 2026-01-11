@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardTitle } from '@/components/ui/card'
+// import { CardHeader } from '@/components/ui/card' // Não usado
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,

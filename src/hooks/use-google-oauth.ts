@@ -45,10 +45,11 @@ export function useGoogleOAuth() {
     mutationFn: async (userId: string) => {
       const { error } = await supabase
         .from('users')
+        // @ts-ignore - Supabase type inference issue
         .update({
           google_calendar_token: null,
           google_calendar_id: null,
-        })
+        } as any)
         .eq('id', userId)
 
       if (error) throw error

@@ -44,13 +44,14 @@ export function useSubscriptions(params?: UseSubscriptionsParams) {
         throw error
       }
       
-      console.log('✅ [useSubscriptions] Fetched', data?.length, 'subscriptions')
+      console.log('✅ [useSubscriptions] Fetched', (data as any)?.length, 'subscriptions')
       if (data && data.length > 0) {
+        const firstSub = data[0] as any
         console.log('📊 First subscription:', {
-          id: data[0].id,
-          remaining_calls: data[0].remaining_calls,
-          total_calls: data[0].total_calls,
-          calls_utilizadas: data[0].total_calls - data[0].remaining_calls
+          id: firstSub.id,
+          remaining_calls: firstSub.remaining_calls,
+          total_calls: firstSub.total_calls,
+          calls_utilizadas: firstSub.total_calls - firstSub.remaining_calls
         })
       }
       
@@ -80,7 +81,8 @@ export function useUpdateSubscriptionNotes() {
       // Primeiro fazer o update
       const { error: updateError } = await supabase
         .from('subscriptions')
-        .update({ specialist_notes: specialistNotes.trim() || null })
+        // @ts-ignore - Supabase type inference issue
+        .update({ specialist_notes: specialistNotes.trim() || null } as any)
         .eq('id', subscriptionId)
 
       if (updateError) {

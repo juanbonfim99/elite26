@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
-import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, isToday, isTomorrow, isThisWeek } from 'date-fns'
+import { format, startOfWeek, endOfWeek, isToday, isTomorrow, isThisWeek } from 'date-fns'
+// import { startOfDay, endOfDay } from 'date-fns' // Não usado
 import { ptBR } from 'date-fns/locale'
 import { useAuth } from '@/hooks/use-auth'
 import { useCalls } from '@/hooks/use-calls'
@@ -18,13 +19,13 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
   Calendar as CalendarIcon,
-  Clock,
-  AlertCircle,
-  TrendingUp,
   Settings,
   Filter,
   Phone,
-  PhoneCall,
+  // Clock, // Não usado
+  // AlertCircle, // Não usado
+  // TrendingUp, // Não usado
+  // PhoneCall, // Não usado
   CheckCircle2,
   XCircle,
 } from 'lucide-react'

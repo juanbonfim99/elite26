@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+// import React from 'react'; // Não usado
 import {
   Popover as AriaPopover,
   PopoverProps as AriaPopoverProps,

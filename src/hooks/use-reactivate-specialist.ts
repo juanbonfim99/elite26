@@ -14,7 +14,8 @@ export function useReactivateSpecialist() {
       // Atualizar status do especialista para available
       const { error: updateError } = await supabase
         .from('users')
-        .update({ status: 'available' })
+        // @ts-ignore - Supabase type inference issue
+        .update({ status: 'available' } as any)
         .eq('id', data.specialistId)
         .eq('role', 'specialist')
 

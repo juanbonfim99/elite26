@@ -16,7 +16,14 @@ import {
   Calendar,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { parseDate, getLocalTimeZone, type CalendarDate, type RangeValue } from '@internationalized/date'
+import { parseDate, type CalendarDate } from '@internationalized/date'
+// import { getLocalTimeZone } from '@internationalized/date' // Não usado
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 
 export default function SpecialistEvaluationsPage() {
   const { user, loading } = useAuth()

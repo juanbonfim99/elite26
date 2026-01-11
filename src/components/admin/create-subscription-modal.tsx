@@ -25,7 +25,8 @@ import { useCreateSubscription } from '@/hooks/use-admin-subscriptions'
 import { useAdminClients } from '@/hooks/use-admin-clients'
 import { useAdminSpecialists } from '@/hooks/use-admin-specialists'
 import { Loader2 } from 'lucide-react'
-import type { User, Product } from '@/types'
+import type { Product } from '@/types'
+// import type { User } from '@/types' // Não usado
 
 const createSubscriptionSchema = z.object({
   clientId: z.string().min(1, 'Cliente é obrigatório'),

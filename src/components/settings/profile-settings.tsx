@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Avatar } from '@/components/shared/avatar'
-import { useAuth } from '@/hooks/use-auth'
+// import { useAuth } from '@/hooks/use-auth' // Não usado
 import { useUpdateProfile, useUploadAvatar, useChangePassword } from '@/hooks/use-profile'
 import { toast } from 'sonner'
 import { Camera, Loader2 } from 'lucide-react'
@@ -38,7 +38,7 @@ interface ProfileSettingsProps {
 export function ProfileSettings({ user }: ProfileSettingsProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false)
-  const { refetchUser } = useAuth()
+  // const { refetchUser } = useAuth() // Não usado
 
   const updateProfile = useUpdateProfile()
   const uploadAvatar = useUploadAvatar()

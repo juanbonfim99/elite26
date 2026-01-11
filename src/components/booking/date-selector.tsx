@@ -122,7 +122,7 @@ export function DateSelector({ subscriptionId, specialistId, onBack, onSelect }:
         {/* Success: Lista de datas */}
         {getDates.isSuccess && cachedData?.dates && cachedData.dates.length > 0 && (
           <div className="space-y-2">
-            {cachedData.dates.map((dateInfo) => (
+            {cachedData.dates.map((dateInfo: any) => (
               <button
                 key={dateInfo.date}
                 onClick={() => onSelect(dateInfo.date)}

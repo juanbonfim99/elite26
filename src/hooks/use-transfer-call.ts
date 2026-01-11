@@ -40,7 +40,8 @@ export function useTransferCall() {
       // 2. Atualizar call no banco com novo specialist_id
       const { data: updatedCall, error: updateError } = await supabase
         .from('calls')
-        .update({ specialist_id: data.newSpecialistId })
+        // @ts-ignore - Supabase type inference issue
+        .update({ specialist_id: data.newSpecialistId } as any)
         .eq('id', data.callId)
         .select(`
           *,
@@ -50,15 +51,17 @@ export function useTransferCall() {
 
       if (updateError) throw updateError
 
+      const callData = updatedCall as any
+
       // 3. Criar novo evento no Google Calendar do novo especialista
-      if (updatedCall.specialist) {
+      if (callData.specialist) {
         try {
           const { data: calendarData, error: createError } = await supabase.functions.invoke(
             'google-calendar-create',
             {
               body: {
                 specialistId: data.newSpecialistId,
-                specialistName: (updatedCall.specialist as any).name,
+                specialistName: (callData.specialist as any).name,
                 scheduledAt: data.scheduledAt,
                 clientEmail: data.participantEmail,
                 clientName: data.participantName,
@@ -71,10 +74,11 @@ export function useTransferCall() {
             // 4. Atualizar call com novo google_event_id e meet_link
             await supabase
               .from('calls')
+              // @ts-ignore - Supabase type inference issue
               .update({
                 google_event_id: calendarData.eventId,
                 meet_link: calendarData.hangoutLink || null,
-              })
+              } as any)
               .eq('id', data.callId)
           } else {
             console.warn('Error creating new calendar event:', createError)

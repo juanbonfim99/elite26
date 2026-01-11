@@ -8,7 +8,8 @@ import { useAdminSpecialists } from '@/hooks/use-admin-specialists'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
 import { useCalls } from '@/hooks/use-calls'
-import { Search, Edit, Eye, Plus, MoreVertical, Calendar, Settings, Filter, CheckCircle } from 'lucide-react'
+import { Search, Edit, Eye, MoreVertical, Calendar, Settings, Filter, CheckCircle } from 'lucide-react'
+// import { Plus } from 'lucide-react' // Não usado
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -135,12 +136,6 @@ export function SpecialistList({
         />
       </div>
     )
-  }
-
-  const statusColors = {
-    available: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-    temporarily_unavailable: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-    suspended: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   }
 
   return (

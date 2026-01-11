@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import type { CalendarDate, RangeValue } from '@internationalized/date'
+import type { CalendarDate } from '@internationalized/date'
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 import { getLocalTimeZone } from '@internationalized/date'
 
 interface UseSpecialistMetricsParams {
@@ -39,7 +45,7 @@ export function useSpecialistMetrics(params?: UseSpecialistMetricsParams) {
 
       // Para cada especialista, calcular métricas
       const metrics = await Promise.all(
-        (specialists || []).map(async (specialist) => {
+        ((specialists as any) || []).map(async (specialist: any) => {
           // Calls realizadas (completadas no período)
           // Buscar todas as calls completadas do especialista com avaliações e filtrar por período
           const { data: allCalls, error: callsError } = await supabase
@@ -52,7 +58,7 @@ export function useSpecialistMetrics(params?: UseSpecialistMetricsParams) {
           
           // Filtrar calls que foram completadas no período
           // Priorizar completed_at, usar scheduled_at como fallback
-          const callsInPeriod = (allCalls || []).filter((call) => {
+          const callsInPeriod = ((allCalls as any) || []).filter((call: any) => {
             const completionDate = call.completed_at 
               ? new Date(call.completed_at)
               : new Date(call.scheduled_at)
@@ -76,8 +82,8 @@ export function useSpecialistMetrics(params?: UseSpecialistMetricsParams) {
           const { data: scheduledCalls, error: scheduledError } = await scheduledQuery
 
           if (scheduledError) throw scheduledError
-          const totalScheduled = scheduledCalls?.length || 0
-          const noShows = scheduledCalls?.filter((c) => c.status === 'no_show').length || 0
+          const totalScheduled = (scheduledCalls as any)?.length || 0
+          const noShows = (scheduledCalls as any)?.filter((c: any) => c.status === 'no_show').length || 0
           const attendanceRate =
             totalScheduled > 0
               ? Math.round(((totalScheduled - noShows) / totalScheduled) * 100)
@@ -90,21 +96,21 @@ export function useSpecialistMetrics(params?: UseSpecialistMetricsParams) {
           if (callsInPeriod.length > 0) {
             // Filtrar apenas calls que têm avaliação
             const callsWithEvaluation = callsInPeriod.filter(
-              (call) => call.evaluation && typeof call.evaluation === 'object' && 'rating' in call.evaluation
+              (call: any) => call.evaluation && typeof call.evaluation === 'object' && 'rating' in call.evaluation
             )
             
             if (callsWithEvaluation.length > 0) {
               // Extrair ratings do campo evaluation
               const ratings = callsWithEvaluation
-                .map((call) => {
+                .map((call: any) => {
                   const evaluation = call.evaluation as { rating: number }
                   return evaluation.rating
                 })
-                .filter((rating) => typeof rating === 'number' && rating >= 1 && rating <= 5)
+                .filter((rating: number) => typeof rating === 'number' && rating >= 1 && rating <= 5)
               
               if (ratings.length > 0) {
                 avgRating = (
-                  ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+                  ratings.reduce((sum: number, rating: number) => sum + rating, 0) / ratings.length
                 ).toFixed(1)
               }
             }
@@ -118,7 +124,7 @@ export function useSpecialistMetrics(params?: UseSpecialistMetricsParams) {
             .eq('status', 'active')
 
           if (subsError) throw subsError
-          const uniqueClients = new Set(subscriptions?.map((s) => s.client_id) || [])
+          const uniqueClients = new Set((subscriptions as any)?.map((s: any) => s.client_id) || [])
 
           return {
             specialistId: specialist.id,

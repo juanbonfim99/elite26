@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+// import React from 'react'; // Não usado
 import { Heading, Button as AriaButton } from 'react-aria-components';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';

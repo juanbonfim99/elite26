@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useUpdateSpecialist, useResetSpecialistPassword } from '@/hooks/use-admin-specialists'
 import { Loader2, Key, Copy, Check } from 'lucide-react'
-import { ConfirmModal } from '@/components/shared/confirm-modal'
+// import { ConfirmModal } from '@/components/shared/confirm-modal' // Não usado
 import { useState } from 'react'
 import type { User } from '@/types'
 import { toast } from 'sonner'

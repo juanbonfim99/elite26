@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+// import React from 'react'; // Não usado
 import {
   DateRangePicker as AriaDateRangePicker,
   DateRangePickerProps as AriaDateRangePickerProps,
@@ -45,8 +45,12 @@ export function DateRangePicker<T extends DateValue>({
         </FieldButton>
       </Group>
       {description && <Description>{description}</Description>}
-      <FieldError>{errorMessage}</FieldError>
-      <Popover hideArrow>
+      {errorMessage && (
+        <FieldError>
+          {typeof errorMessage === 'function' ? errorMessage({} as ValidationResult) : errorMessage}
+        </FieldError>
+      )}
+      <Popover>
         <RangeCalendar />
       </Popover>
     </AriaDateRangePicker>

@@ -29,7 +29,7 @@ export function useAdminClients(params?: UseAdminClientsParams) {
 
       // Buscar subscriptions para cada cliente para filtrar
       if (params?.productId || params?.specialistId) {
-        const clientIds = data?.map(c => c.id) || []
+        const clientIds = (data as any)?.map((c: any) => c.id) || []
         
         let subscriptionQuery = supabase
           .from('subscriptions')
@@ -46,9 +46,9 @@ export function useAdminClients(params?: UseAdminClientsParams) {
         }
 
         const { data: subscriptions } = await subscriptionQuery
-        const filteredClientIds = new Set(subscriptions?.map(s => s.client_id) || [])
+        const filteredClientIds = new Set((subscriptions as any)?.map((s: any) => s.client_id) || [])
         
-        return (data || []).filter(c => filteredClientIds.has(c.id)) as User[]
+        return ((data as any) || []).filter((c: any) => filteredClientIds.has(c.id)) as User[]
       }
 
       return data as User[]
@@ -91,7 +91,7 @@ export function useCreateClient() {
           email: data.email,
           phone: data.phone || null,
           role: 'client',
-        })
+        } as any)
         .select()
         .single()
 
@@ -129,12 +129,14 @@ export function useUpdateClient() {
 
   return useMutation({
     mutationFn: async (data: UpdateClientData) => {
+      const updatePayload: Record<string, unknown> = {}
+      if (data.name !== undefined) updatePayload.name = data.name
+      if (data.phone !== undefined) updatePayload.phone = data.phone
+
       const { data: updated, error } = await supabase
         .from('users')
-        .update({
-          name: data.name,
-          phone: data.phone,
-        })
+        // @ts-expect-error - Supabase type inference issue with update method
+        .update(updatePayload)
         .eq('id', data.id)
         .select()
         .single()

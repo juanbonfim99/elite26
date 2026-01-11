@@ -9,7 +9,13 @@ import { Star, ArrowRight } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
-import { today, startOfMonth, endOfMonth, getLocalTimeZone, type CalendarDate, type RangeValue } from '@internationalized/date'
+import { today, startOfMonth, endOfMonth, getLocalTimeZone, type CalendarDate } from '@internationalized/date'
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 
 export default function AdminMetricsPage() {
   const { user, loading } = useAuth()

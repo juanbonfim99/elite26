@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import type { CalendarDate, RangeValue } from '@internationalized/date'
+import type { CalendarDate } from '@internationalized/date'
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 import { getLocalTimeZone } from '@internationalized/date'
 
 interface UseSpecialistDetailedMetricsParams {
@@ -30,6 +36,10 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
         const now = new Date()
         startDate = new Date(now.getFullYear(), now.getMonth(), 1)
         endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
+      }
+
+      if (!endDate) {
+        endDate = new Date()
       }
 
       // Buscar dados do especialista
@@ -75,31 +85,31 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
         .select('id, scheduled_at, status')
         .eq('specialist_id', params.specialistId)
         .gte('scheduled_at', startDate.toISOString())
-        .lte('scheduled_at', endDate!.toISOString())
+        .lte('scheduled_at', endDate.toISOString())
         .in('status', ['completed', 'no_show'])
 
       if (scheduledError) throw scheduledError
 
       // Avaliações
-      const callsWithEvaluation = (completedCalls || []).filter(
-        (call) => call.evaluation && typeof call.evaluation === 'object'
+      const callsWithEvaluation = ((completedCalls as any) || []).filter(
+        (call: any) => call.evaluation && typeof call.evaluation === 'object'
       )
 
       const ratings = callsWithEvaluation
-        .map((call) => {
+        .map((call: any) => {
           const evaluation = call.evaluation as { rating: number; comment: string | null; evaluated_at: string }
           return evaluation.rating
         })
-        .filter((rating) => typeof rating === 'number' && rating >= 1 && rating <= 5)
+        .filter((rating: number) => typeof rating === 'number' && rating >= 1 && rating <= 5)
 
       const avgRating =
         ratings.length > 0
-          ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
+          ? (ratings.reduce((sum: number, rating: number) => sum + rating, 0) / ratings.length).toFixed(1)
           : '0.0'
 
       // Taxa de comparecimento
-      const totalScheduled = scheduledCalls?.length || 0
-      const noShows = scheduledCalls?.filter((c) => c.status === 'no_show').length || 0
+      const totalScheduled = (scheduledCalls as any)?.length || 0
+      const noShows = (scheduledCalls as any)?.filter((c: any) => c.status === 'no_show').length || 0
       const attendanceRate =
         totalScheduled > 0
           ? Math.round(((totalScheduled - noShows) / totalScheduled) * 100)
@@ -113,18 +123,18 @@ export function useSpecialistDetailedMetrics(params: UseSpecialistDetailedMetric
         .eq('status', 'active')
 
       if (subsError) throw subsError
-      const uniqueClients = new Set(subscriptions?.map((s) => s.client_id) || [])
+      const uniqueClients = new Set((subscriptions as any)?.map((s: any) => s.client_id) || [])
 
       // Calls por dia (para gráfico)
       const callsPerDay: Record<string, number> = {}
-      ;(completedCalls || []).forEach((call) => {
+      ;((completedCalls as any) || []).forEach((call: any) => {
         const date = new Date(call.completed_at || call.scheduled_at).toISOString().split('T')[0]
         callsPerDay[date] = (callsPerDay[date] || 0) + 1
       })
 
       // Distribuição de avaliações (para gráfico)
       const ratingDistribution = [0, 0, 0, 0, 0] // [1, 2, 3, 4, 5]
-      ratings.forEach((rating) => {
+      ratings.forEach((rating: number) => {
         if (rating >= 1 && rating <= 5) {
           ratingDistribution[rating - 1]++
         }

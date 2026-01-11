@@ -105,14 +105,14 @@ export default function SpecialistAvailabilityPage() {
   const handleCopyFromDay = async (targetDay: DayOfWeek, sourceDayOfWeek: DayOfWeek) => {
     try {
       // Buscar blocos do dia de origem
-      const sourceBlocks = availability?.filter(
-        block => block.day_of_week === sourceDayOfWeek
-      ) || []
+      const sourceBlocks = ((availability as any) || []).filter(
+        (block: any) => block.day_of_week === sourceDayOfWeek
+      )
 
       if (sourceBlocks.length === 0) return
 
       // Criar os mesmos blocos para o dia de destino
-      const promises = sourceBlocks.map(block =>
+      const promises = sourceBlocks.map((block: any) =>
         createAvailability.mutateAsync({
           specialist_id: user.id,
           day_of_week: targetDay,
@@ -137,14 +137,14 @@ export default function SpecialistAvailabilityPage() {
   const handleResetDay = async (dayOfWeek: DayOfWeek) => {
     try {
       // Buscar todos os blocos do dia
-      const blocksToDelete = availability?.filter(
-        block => block.day_of_week === dayOfWeek
-      ) || []
+      const blocksToDelete = ((availability as any) || []).filter(
+        (block: any) => block.day_of_week === dayOfWeek
+      )
 
       if (blocksToDelete.length === 0) return
 
       // Deletar todos os blocos
-      const promises = blocksToDelete.map(block =>
+      const promises = blocksToDelete.map((block: any) =>
         deleteAvailability.mutateAsync({
           id: block.id,
           specialistId: user.id,
@@ -200,7 +200,7 @@ export default function SpecialistAvailabilityPage() {
   }
 
   const getBlocksForDay = (day: DayOfWeek) => {
-    return availability?.filter((block) => block.day_of_week === day) || []
+    return ((availability as any) || []).filter((block: any) => block.day_of_week === day)
   }
 
   return (

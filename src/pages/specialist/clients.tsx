@@ -7,7 +7,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { PageHeader } from '@/components/shared/page-header'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ClientCard } from '@/components/clients/client-card'
-import { ClientDetailModal } from '@/components/clients/client-detail-modal'
+// import { ClientDetailModal } from '@/components/clients/client-detail-modal' // ON HOLD - modal não usado
 import { ClientNotesModal } from '@/components/clients/client-notes-modal'
 import { CallNotesModal } from '@/components/calls/call-notes-modal'
 import { CallDetailModal } from '@/components/calls/call-detail-modal'
@@ -43,15 +43,16 @@ type SortOption = 'name' | 'calls_remaining' | 'rating' | 'last_call'
 
 export default function SpecialistClientsPage() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedClient, setSelectedClient] = useState<ClientData | null>(null)
+  // const [selectedClient, setSelectedClient] = useState<ClientData | null>(null) // ON HOLD - modal não usado
   const [selectedSubscription, setSelectedSubscription] = useState<Subscription | null>(null)
-  const [detailModalOpen, setDetailModalOpen] = useState(false)
+  // const [detailModalOpen, setDetailModalOpen] = useState(false) // ON HOLD - modal não usado
   const [sortBy, setSortBy] = useState<SortOption>('name')
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 12
 
   // Estados para modais de call actions
-  const [selectedCall, setSelectedCall] = useState<Call | null>(null)
+  const [selectedCall] = useState<Call | null>(null)
+  // const [setSelectedCall] = useState<Call | null>(null) // Não usado
   const [cancelModalOpen, setCancelModalOpen] = useState(false)
   const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false)
 
@@ -91,7 +92,7 @@ export default function SpecialistClientsPage() {
     })
 
     // Criar ClientData para cada cliente único
-    return Array.from(subscriptionsByClient.entries()).map(([clientId, clientSubscriptions]) => {
+    return Array.from(subscriptionsByClient.entries()).map(([_clientId, clientSubscriptions]) => {
       const client = clientSubscriptions[0].client
       if (!client) return null
 
@@ -162,7 +163,9 @@ export default function SpecialistClientsPage() {
         totalCompletedCalls,
         totalRemainingCalls,
       }
-    }).filter((data): data is ClientData => data !== null)
+    }).filter((data): data is NonNullable<typeof data> => {
+      return data !== null && data !== undefined && data.client !== undefined
+    }) as ClientData[]
   }, [subscriptions, allCalls])
 
   // Filtrar por busca
@@ -234,10 +237,9 @@ export default function SpecialistClientsPage() {
     setCurrentPage(1)
   }, [searchQuery, sortBy])
 
-  // Handler para abrir modal de detalhes
+  // Handler para navegar para página de detalhes
   const handleClientClick = (clientData: ClientData) => {
-    setSelectedClient(clientData)
-    setDetailModalOpen(true)
+    navigate(`/specialist/clients/${clientData.client.id}`)
   }
 
   // Handler para abrir modal de notas (usa a primeira subscription para compatibilidade)
@@ -247,6 +249,8 @@ export default function SpecialistClientsPage() {
   }
 
   // Handler para ações de calls (cancel/reschedule/notes/complete)
+  // ON HOLD - não usado atualmente
+  /*
   const handleCallAction = (action: string, callId: string) => {
     const call = allCalls?.find((c) => c.id === callId)
     if (!call) return
@@ -263,6 +267,7 @@ export default function SpecialistClientsPage() {
       setCompleteCallModalOpen(true)
     }
   }
+  */
 
   // Auth check
   if (loading) return null
@@ -434,8 +439,8 @@ export default function SpecialistClientsPage() {
         />
       )}
 
-      {/* Modal de Detalhes */}
-      {selectedClient && (
+      {/* Modal de Detalhes - ON HOLD (não excluído) */}
+      {/* {selectedClient && (
         <ClientDetailModal
           subscriptions={selectedClient.subscriptions}
           calls={
@@ -451,7 +456,7 @@ export default function SpecialistClientsPage() {
             setCallDetailModalOpen(true)
           }}
         />
-      )}
+      )} */}
 
       {/* Modais de Ações de Calls */}
       <CancelCallModal

@@ -57,11 +57,8 @@ export function ClientDetailModal({
       }
     }
 
-    // Calls completadas (soma de todas as subscriptions)
-    const completedCalls = subscriptions.reduce(
-      (sum, s) => sum + (s.total_calls - s.remaining_calls),
-      0
-    )
+    // Calls completadas (contar apenas calls com status 'completed')
+    const completedCallsCount = calls.filter((c) => c.status === 'completed').length
 
     // Avaliação média (de todas as calls de todas as subscriptions)
     const evaluatedCalls = calls.filter(
@@ -95,19 +92,36 @@ export function ClientDetailModal({
         : null
 
     return {
-      completedCalls,
+      completedCalls: completedCallsCount,
       remainingCalls: subscriptions.reduce((sum, s) => sum + s.remaining_calls, 0),
       averageRating,
       attendanceRate,
     }
   }, [subscriptions, calls])
 
-  // Ordenar calls por data (mais recente primeiro)
-  const sortedCalls = useMemo(() => {
-    return [...calls].sort(
-      (a, b) =>
-        new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime()
-    )
+  // Filtrar e ordenar calls completas por data (mais recente primeiro)
+  const completedCalls = useMemo(() => {
+    return calls
+      .filter((c) => c.status === 'completed')
+      .sort(
+        (a, b) =>
+          new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime()
+      )
+  }, [calls])
+
+  // Filtrar e ordenar próximas calls (agendadas) por data (mais próxima primeiro)
+  const upcomingCalls = useMemo(() => {
+    const now = new Date()
+    return calls
+      .filter(
+        (c) =>
+          (c.status === 'scheduled' || c.status === 'confirmed') &&
+          new Date(c.scheduled_at) > now
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime()
+      )
   }, [calls])
 
   if (!subscriptions.length || !client) {
@@ -214,7 +228,7 @@ export function ClientDetailModal({
           <h3 className="text-lg font-semibold">Estatísticas</h3>
           <div className="grid grid-cols-2 gap-4">
             <StatCard
-              title="Calls Realizadas"
+              title="Calls Completas"
               value={metrics.completedCalls}
               icon={PhoneCall}
             />
@@ -240,12 +254,12 @@ export function ClientDetailModal({
           </div>
         </div>
 
-        {/* Histórico de Calls */}
+        {/* Próximas Calls */}
         <div className="space-y-3">
-          <h3 className="text-lg font-semibold">Histórico de Calls</h3>
-          {sortedCalls.length > 0 ? (
+          <h3 className="text-lg font-semibold">Próximas Calls</h3>
+          {upcomingCalls.length > 0 ? (
             <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
-              {sortedCalls.map((call) => (
+              {upcomingCalls.map((call) => (
                 <CallCard
                   key={call.id}
                   call={call}
@@ -258,8 +272,32 @@ export function ClientDetailModal({
           ) : (
             <EmptyState
               icon={Calendar}
-              title="Nenhuma call ainda"
-              description="Este cliente ainda não tem calls agendadas ou realizadas"
+              title="Nenhuma call agendada"
+              description="Este cliente não tem calls agendadas no momento"
+            />
+          )}
+        </div>
+
+        {/* Calls Completas */}
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold">Calls Completas</h3>
+          {completedCalls.length > 0 ? (
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-2">
+              {completedCalls.map((call) => (
+                <CallCard
+                  key={call.id}
+                  call={call}
+                  variant="specialist"
+                  onAction={onCallAction}
+                  onClick={onCallClick ? () => onCallClick(call) : undefined}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={Calendar}
+              title="Nenhuma call completa ainda"
+              description="Este cliente ainda não tem calls completas"
             />
           )}
         </div>

@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+// import React from 'react'; // Não usado
 import { Button as AriaButton, type ButtonProps } from 'react-aria-components';
 import { cn } from '@/lib/utils';
 

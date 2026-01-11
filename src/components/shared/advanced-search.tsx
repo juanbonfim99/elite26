@@ -28,7 +28,13 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { CallStatus, ProductType } from '@/types'
-import type { CalendarDate, RangeValue } from '@internationalized/date'
+import type { CalendarDate } from '@internationalized/date'
+
+// Tipo para RangeValue (não exportado pelo @internationalized/date)
+export type RangeValue<T> = {
+  start: T
+  end: T
+} | null
 
 export interface SearchFilters {
   searchQuery?: string
