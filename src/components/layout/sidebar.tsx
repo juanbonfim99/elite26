@@ -6,10 +6,10 @@ import {
   Star,
   Settings,
   UserCircle,
-  Building2,
+  Briefcase,
   BarChart3,
   CalendarClock,
-  PhoneCall,
+  Video,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { UserRole } from '@/types'
@@ -28,7 +28,7 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
   ],
   specialist: [
     { label: 'Dashboard', href: '/specialist', icon: LayoutDashboard },
-    { label: 'Calls', href: '/specialist/calls', icon: Calendar },
+    { label: 'Calls', href: '/specialist/calls', icon: Video },
     { label: 'Clientes', href: '/specialist/clients', icon: Users },
     { label: 'Avaliações', href: '/specialist/evaluations', icon: Star },
     { label: 'Meus Horários', href: '/specialist/availability', icon: CalendarClock },
@@ -37,8 +37,8 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
   admin: [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { label: 'Clientes', href: '/admin/clients', icon: Users },
-    { label: 'Especialistas', href: '/admin/specialists', icon: Building2 },
-    { label: 'Calls', href: '/admin/calls', icon: PhoneCall },
+    { label: 'Especialistas', href: '/admin/specialists', icon: Briefcase },
+    { label: 'Calls', href: '/admin/calls', icon: Video },
     { label: 'Métricas', href: '/admin/metrics', icon: BarChart3 },
     { label: 'Configurações', href: '/admin/settings', icon: Settings },
   ],

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { useAdminClients } from '@/hooks/use-admin-clients'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
 import { useCalls } from '@/hooks/use-calls'
+import { useDebounce } from '@/hooks/use-debounce'
 import { Search, Edit, Eye, Plus, MoreVertical } from 'lucide-react'
 import {
   DropdownMenu,
@@ -34,7 +35,8 @@ export function ClientList({
   onCreateSubscription,
 }: ClientListProps) {
   const [search, setSearch] = useState('')
-  const { data: clients, isLoading } = useAdminClients({ search })
+  const debouncedSearch = useDebounce(search, 500)
+  const { data: clients, isLoading } = useAdminClients({ search: debouncedSearch })
 
   if (isLoading) {
     return (
@@ -58,19 +60,39 @@ export function ClientList({
 
   if (!clients || clients.length === 0) {
     return (
-      <EmptyState
-        icon={Search}
-        title="Nenhum cliente encontrado"
-        description={search ? 'Tente buscar com outros termos' : 'Comece criando seu primeiro cliente'}
-        action={
-          !search
-            ? {
-                label: 'Criar Cliente',
-                onClick: onCreateClient,
-              }
-            : undefined
-        }
-      />
+      <div className="space-y-4">
+        {/* Busca - sempre mostrar para poder limpar */}
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por nome ou email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+
+        <EmptyState
+          icon={Search}
+          title="Nenhum cliente encontrado"
+          description={
+            search
+              ? 'Nenhum cliente corresponde à busca. Tente outros termos ou limpe a busca.'
+              : 'Comece criando seu primeiro cliente'
+          }
+          action={
+            search
+              ? {
+                  label: 'Limpar Busca',
+                  onClick: () => setSearch(''),
+                }
+              : {
+                  label: 'Criar Cliente',
+                  onClick: onCreateClient,
+                }
+          }
+        />
+      </div>
     )
   }
 

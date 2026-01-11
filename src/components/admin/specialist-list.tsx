@@ -5,15 +5,23 @@ import { Input } from '@/components/ui/input'
 import { Avatar } from '@/components/shared/avatar'
 import { Badge } from '@/components/ui/badge'
 import { useAdminSpecialists } from '@/hooks/use-admin-specialists'
+import { useDebounce } from '@/hooks/use-debounce'
 import { useSubscriptions } from '@/hooks/use-subscriptions'
 import { useCalls } from '@/hooks/use-calls'
-import { Search, Edit, Eye, Plus, MoreVertical, Calendar, Settings } from 'lucide-react'
+import { Search, Edit, Eye, Plus, MoreVertical, Calendar, Settings, Filter } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/shared/empty-state'
 import { cn } from '@/lib/utils'
@@ -38,7 +46,8 @@ export function SpecialistList({
 }: SpecialistListProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'available' | 'temporarily_unavailable' | 'suspended' | undefined>()
-  const { data: specialists, isLoading } = useAdminSpecialists({ search, status: statusFilter })
+  const debouncedSearch = useDebounce(search, 500)
+  const { data: specialists, isLoading } = useAdminSpecialists({ search: debouncedSearch, status: statusFilter })
 
   if (isLoading) {
     return (
@@ -61,20 +70,68 @@ export function SpecialistList({
   }
 
   if (!specialists || specialists.length === 0) {
+    const hasActiveFilters = search || statusFilter !== undefined
+
+    const clearFilters = () => {
+      setSearch('')
+      setStatusFilter(undefined)
+    }
+
     return (
-      <EmptyState
-        icon={Search}
-        title="Nenhum especialista encontrado"
-        description={search ? 'Tente buscar com outros termos' : 'Comece criando seu primeiro especialista'}
-        action={
-          !search
-            ? {
-                label: 'Criar Especialista',
-                onClick: onCreateSpecialist,
-              }
-            : undefined
-        }
-      />
+      <div className="space-y-4">
+        {/* Busca e Filtros - sempre mostrar para poder limpar */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nome ou email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select
+            value={statusFilter || 'all'}
+            onValueChange={(value) => {
+              setStatusFilter(value === 'all' ? undefined : value as 'available' | 'temporarily_unavailable' | 'suspended')
+            }}
+          >
+            <SelectTrigger className="w-full sm:w-[180px]">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4" />
+                <SelectValue placeholder="Filtrar por status" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="available">Disponíveis</SelectItem>
+              <SelectItem value="temporarily_unavailable">Indisponíveis</SelectItem>
+              <SelectItem value="suspended">Suspensos</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <EmptyState
+          icon={Search}
+          title="Nenhum especialista encontrado"
+          description={
+            hasActiveFilters
+              ? 'Nenhum especialista corresponde aos filtros aplicados. Tente ajustar os filtros ou limpar para ver todos.'
+              : 'Comece criando seu primeiro especialista'
+          }
+          action={
+            hasActiveFilters
+              ? {
+                  label: 'Limpar Filtros',
+                  onClick: clearFilters,
+                }
+              : {
+                  label: 'Criar Especialista',
+                  onClick: onCreateSpecialist,
+                }
+          }
+        />
+      </div>
     )
   }
 
@@ -97,36 +154,25 @@ export function SpecialistList({
             className="pl-9"
           />
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant={statusFilter === undefined ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter(undefined)}
-          >
-            Todos
-          </Button>
-          <Button
-            variant={statusFilter === 'available' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter('available')}
-          >
-            Disponíveis
-          </Button>
-          <Button
-            variant={statusFilter === 'temporarily_unavailable' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter('temporarily_unavailable')}
-          >
-            Indisponíveis
-          </Button>
-          <Button
-            variant={statusFilter === 'suspended' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setStatusFilter('suspended')}
-          >
-            Suspensos
-          </Button>
-        </div>
+        <Select
+          value={statusFilter || 'all'}
+          onValueChange={(value) => {
+            setStatusFilter(value === 'all' ? undefined : value as 'available' | 'temporarily_unavailable' | 'suspended')
+          }}
+        >
+          <SelectTrigger className="w-full sm:w-[180px]">
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4" />
+              <SelectValue placeholder="Filtrar por status" />
+            </div>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos</SelectItem>
+            <SelectItem value="available">Disponíveis</SelectItem>
+            <SelectItem value="temporarily_unavailable">Indisponíveis</SelectItem>
+            <SelectItem value="suspended">Suspensos</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Lista */}

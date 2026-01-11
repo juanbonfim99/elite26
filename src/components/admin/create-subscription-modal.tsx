@@ -70,7 +70,6 @@ export function CreateSubscriptionModal({
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
 
   const {
-    register,
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
@@ -86,17 +85,27 @@ export function CreateSubscriptionModal({
   })
 
   const watchedProductId = watch('productId')
+  const watchedClientId = watch('clientId')
+  const watchedSpecialistId = watch('specialistId')
 
+  // Resetar formulário quando o modal abre/fecha
   useEffect(() => {
-    if (clientId) {
-      setValue('clientId', clientId)
+    if (open) {
+      reset({
+        clientId: clientId || '',
+        productId: '',
+        specialistId: '',
+      })
+      setSelectedProduct(null)
     }
-  }, [clientId, setValue])
+  }, [open, clientId, reset])
 
   useEffect(() => {
     if (watchedProductId && products) {
       const product = products.find((p) => p.id === watchedProductId)
       setSelectedProduct(product || null)
+    } else {
+      setSelectedProduct(null)
     }
   }, [watchedProductId, products])
 
@@ -130,8 +139,8 @@ export function CreateSubscriptionModal({
           <div className="space-y-2">
             <Label htmlFor="clientId">Cliente *</Label>
             <Select
-              value={watch('clientId')}
-              onValueChange={(value) => setValue('clientId', value)}
+              value={watchedClientId || undefined}
+              onValueChange={(value) => setValue('clientId', value, { shouldValidate: true })}
               disabled={!!clientId || isSubmitting}
             >
               <SelectTrigger>
@@ -148,14 +157,13 @@ export function CreateSubscriptionModal({
             {errors.clientId && (
               <p className="text-sm text-destructive">{errors.clientId.message}</p>
             )}
-            <input type="hidden" {...register('clientId')} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="productId">Produto *</Label>
             <Select
-              value={watch('productId')}
-              onValueChange={(value) => setValue('productId', value)}
+              value={watchedProductId || undefined}
+              onValueChange={(value) => setValue('productId', value, { shouldValidate: true })}
               disabled={isSubmitting}
             >
               <SelectTrigger>
@@ -177,14 +185,13 @@ export function CreateSubscriptionModal({
                 Total de calls: {selectedProduct.total_calls}
               </p>
             )}
-            <input type="hidden" {...register('productId')} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="specialistId">Especialista *</Label>
             <Select
-              value={watch('specialistId')}
-              onValueChange={(value) => setValue('specialistId', value)}
+              value={watchedSpecialistId || undefined}
+              onValueChange={(value) => setValue('specialistId', value, { shouldValidate: true })}
               disabled={isSubmitting}
             >
               <SelectTrigger>
@@ -203,7 +210,6 @@ export function CreateSubscriptionModal({
             {errors.specialistId && (
               <p className="text-sm text-destructive">{errors.specialistId.message}</p>
             )}
-            <input type="hidden" {...register('specialistId')} />
           </div>
 
           <DialogFooter>

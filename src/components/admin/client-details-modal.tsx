@@ -70,18 +70,18 @@ export function ClientDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Avatar src={client.avatar_url} name={client.name} size="lg" />
-              <div>
-                <DialogTitle>{client.name}</DialogTitle>
-                <p className="text-sm text-muted-foreground mt-1">{client.email}</p>
+      <DialogContent className="max-w-4xl h-[100vh] sm:h-[90vh] overflow-x-hidden w-full sm:w-full m-0 sm:m-0 rounded-none sm:rounded-lg flex flex-col">
+        <DialogHeader className="flex-shrink-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0 flex-1">
+              <Avatar src={client.avatar_url} name={client.name} size="lg" className="flex-shrink-0" />
+              <div className="min-w-0 flex-1">
+                <DialogTitle className="truncate">{client.name}</DialogTitle>
+                <p className="text-sm text-muted-foreground mt-1 truncate">{client.email}</p>
               </div>
             </div>
             {onEdit && (
-              <Button variant="outline" size="sm" onClick={onEdit}>
+              <Button variant="outline" size="sm" onClick={onEdit} className="w-full sm:w-auto flex-shrink-0">
                 <Edit className="mr-2 h-4 w-4" />
                 Editar
               </Button>
@@ -89,20 +89,20 @@ export function ClientDetailsModal({
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 mt-6">
+        <div className="space-y-6 mt-6 overflow-x-hidden flex-1 overflow-y-auto min-h-0 px-1">
           {/* Informações de Contato */}
           <Card>
             <CardContent className="p-4">
               <h3 className="text-sm font-semibold mb-3">Informações de Contato</h3>
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <Mail className="h-4 w-4 text-muted-foreground" />
-                  <span>{client.email}</span>
+                <div className="flex items-center gap-2 text-sm min-w-0">
+                  <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                  <span className="truncate">{client.email}</span>
                 </div>
                 {client.phone && (
-                  <div className="flex items-center gap-2 text-sm">
-                    <Phone className="h-4 w-4 text-muted-foreground" />
-                    <span>{client.phone}</span>
+                  <div className="flex items-center gap-2 text-sm min-w-0">
+                    <Phone className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <span className="truncate">{client.phone}</span>
                   </div>
                 )}
               </div>
@@ -111,10 +111,10 @@ export function ClientDetailsModal({
 
           {/* Subscriptions Ativas */}
           <div>
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
               <h3 className="text-lg font-semibold">Assinaturas Ativas</h3>
               {onCreateSubscription && (
-                <Button variant="outline" size="sm" onClick={onCreateSubscription}>
+                <Button variant="outline" size="sm" onClick={onCreateSubscription} className="w-full sm:w-auto">
                   <Plus className="mr-2 h-4 w-4" />
                   Criar Subscription
                 </Button>
@@ -180,15 +180,15 @@ export function ClientDetailsModal({
           )}
 
           {/* Ações */}
-          <div className="flex gap-2 pt-4 border-t">
+          <div className="flex flex-col sm:flex-row gap-2 pt-4 border-t">
             {onCreateSubscription && (
-              <Button variant="outline" onClick={onCreateSubscription}>
+              <Button variant="outline" onClick={onCreateSubscription} className="w-full sm:w-auto">
                 <Plus className="mr-2 h-4 w-4" />
                 Criar Subscription
               </Button>
             )}
             {onTransferSpecialist && (
-              <Button variant="outline" onClick={onTransferSpecialist}>
+              <Button variant="outline" onClick={onTransferSpecialist} className="w-full sm:w-auto">
                 <ArrowRight className="mr-2 h-4 w-4" />
                 Transferir Especialista
               </Button>
