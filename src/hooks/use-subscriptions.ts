@@ -18,7 +18,7 @@ export function useSubscriptions(params?: UseSubscriptionsParams) {
         .from('subscriptions')
         .select(`
           *,
-          client:client_id(id, name, email, phone, avatar_url),
+          client:client_id(id, name, email, phone, avatar_url, company_name),
           product:product_id(id, name, type, total_calls, description),
           specialist:specialist_id(id, name, email, whatsapp_number, avatar_url)
         `)

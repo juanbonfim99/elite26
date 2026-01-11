@@ -23,8 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AdvancedSearch, type SearchFilters } from '@/components/shared/advanced-search'
-import { Users, Search, ArrowUpDown, Settings, Filter } from 'lucide-react'
+import { Users, Search, ArrowUpDown } from 'lucide-react'
 import type { Subscription, Call } from '@/types'
 
 interface ClientData {
@@ -46,8 +45,6 @@ export default function SpecialistClientsPage() {
   const [detailModalOpen, setDetailModalOpen] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('name')
   const [currentPage, setCurrentPage] = useState(1)
-  const [advancedFilters, setAdvancedFilters] = useState<SearchFilters>({})
-  const [advancedSearchOpen, setAdvancedSearchOpen] = useState(false)
   const itemsPerPage = 12
 
   // Estados para modais de call actions
@@ -60,18 +57,6 @@ export default function SpecialistClientsPage() {
   const [callNotesModalOpen, setCallNotesModalOpen] = useState(false)
   const [callDetailModalOpen, setCallDetailModalOpen] = useState(false)
 
-  // Verificar se há filtros ativos
-  const hasActiveFilters = useMemo(() => {
-    return Object.keys(advancedFilters).some(key => {
-      const value = advancedFilters[key as keyof SearchFilters]
-      if (Array.isArray(value)) return value.length > 0
-      if (key === 'dateRange' && value) {
-        const range = value as any
-        return range?.start || range?.end
-      }
-      return value !== undefined && value !== ''
-    }) || searchQuery.trim() !== ''
-  }, [advancedFilters, searchQuery])
   const [completeCallModalOpen, setCompleteCallModalOpen] = useState(false)
 
   const { user, loading } = useAuth()
@@ -158,42 +143,24 @@ export default function SpecialistClientsPage() {
   const filteredClients = useMemo(() => {
     let filtered = clientsData
 
-    // Filtro por busca simples
+    // Filtro por busca simples (nome, nome da empresa ou email)
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
-      filtered = filtered.filter((client) =>
-        client.subscription.client?.name.toLowerCase().includes(query) ||
-        client.subscription.client?.email.toLowerCase().includes(query)
-      )
-    }
-
-    // Filtros avançados
-    if (advancedFilters.productTypes?.length) {
-      filtered = filtered.filter((client) =>
-        advancedFilters.productTypes!.includes(client.subscription.product?.type!)
-      )
-    }
-
-    if (advancedFilters.clientRating) {
-      filtered = filtered.filter((client) =>
-        client.averageRating &&
-        parseFloat(client.averageRating.average) >= advancedFilters.clientRating!
-      )
-    }
-
-    if (advancedFilters.hasNotes) {
-      // TODO: Implementar quando adicionar notas aos clientes
-      filtered = filtered
-    }
-
-    if (advancedFilters.hasEvaluation) {
-      filtered = filtered.filter((client) =>
-        client.averageRating && client.averageRating.count > 0
-      )
+      filtered = filtered.filter((client) => {
+        const clientName = client.subscription.client?.name?.toLowerCase() || ''
+        const clientEmail = client.subscription.client?.email?.toLowerCase() || ''
+        const companyName = client.subscription.client?.company_name?.toLowerCase() || ''
+        
+        return (
+          clientName.includes(query) ||
+          clientEmail.includes(query) ||
+          companyName.includes(query)
+        )
+      })
     }
 
     return filtered
-  }, [clientsData, searchQuery, advancedFilters])
+  }, [clientsData, searchQuery])
 
   // Ordenar clientes
   const sortedClients = useMemo(() => {
@@ -297,18 +264,6 @@ export default function SpecialistClientsPage() {
             className="w-full sm:w-64"
           />
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setAdvancedSearchOpen(true)}
-              className="flex items-center gap-2"
-            >
-              <Settings className="h-4 w-4" />
-              Busca Avançada
-              {hasActiveFilters && (
-                <Filter className="h-3 w-3 text-primary" />
-              )}
-            </Button>
             <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
             <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortOption)}>
               <SelectTrigger className="w-[180px]">
@@ -323,16 +278,6 @@ export default function SpecialistClientsPage() {
             </Select>
           </div>
         </div>
-
-        {/* Busca Avançada */}
-        <AdvancedSearch
-          filters={advancedFilters}
-          onFiltersChange={setAdvancedFilters}
-          onReset={() => setAdvancedFilters({})}
-          showClientFilters={true}
-          open={advancedSearchOpen}
-          onOpenChange={setAdvancedSearchOpen}
-        />
       </div>
 
       {isLoading ? (

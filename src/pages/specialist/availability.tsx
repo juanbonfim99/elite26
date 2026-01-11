@@ -233,12 +233,6 @@ export default function SpecialistAvailabilityPage() {
                 30 minutos (recomendado)
               </Label>
             </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="45" id="interval-45" />
-              <Label htmlFor="interval-45" className="cursor-pointer">
-                45 minutos
-              </Label>
-            </div>
           </RadioGroup>
           {selectedInterval !== savedInterval && (
             <Button

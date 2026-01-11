@@ -23,6 +23,10 @@ import {
   TrendingUp,
   Settings,
   Filter,
+  Phone,
+  PhoneCall,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { Call } from '@/types'
@@ -61,54 +65,27 @@ export default function SpecialistCallsPage() {
     specialistId: user?.id,
   })
 
-  // Estatísticas calculadas
-  const stats = useMemo(() => {
-    if (!calls) return null
-
-    const now = new Date()
-    const today = {
-      start: startOfDay(now),
-      end: endOfDay(now)
+  // Calcular período considerado (baseado nos filtros ou semana atual)
+  const periodRange = useMemo(() => {
+    if (advancedFilters.dateRange?.start && advancedFilters.dateRange?.end) {
+      const start = advancedFilters.dateRange.start.toDate(getLocalTimeZone())
+      const end = advancedFilters.dateRange.end.toDate(getLocalTimeZone())
+      return { start, end }
     }
-    const thisWeek = {
+    // Por padrão: semana atual (seg-dom)
+    const now = new Date()
+    return {
       start: startOfWeek(now, { weekStartsOn: 1 }),
       end: endOfWeek(now, { weekStartsOn: 1 })
     }
+  }, [advancedFilters.dateRange])
 
-    const todayCalls = calls.filter(call => {
-      const callDate = new Date(call.scheduled_at)
-      return callDate >= today.start && callDate <= today.end
-    })
-
-    const weekCalls = calls.filter(call => {
-      const callDate = new Date(call.scheduled_at)
-      return callDate >= thisWeek.start && callDate <= thisWeek.end
-    })
-
-    const pendingCalls = calls.filter(call =>
-      call.status === 'scheduled' || call.status === 'confirmed'
-    )
-
-    const completedToday = todayCalls.filter(call => call.status === 'completed').length
-    const scheduledToday = todayCalls.filter(call =>
-      call.status === 'scheduled' || call.status === 'confirmed'
-    ).length
-
-    const overdueCalls = calls.filter(call =>
-      (call.status === 'scheduled' || call.status === 'confirmed') &&
-      new Date(call.scheduled_at) < now
-    )
-
-    return {
-      totalCalls: calls.length,
-      todayCalls: todayCalls.length,
-      weekCalls: weekCalls.length,
-      pendingCalls: pendingCalls.length,
-      completedToday,
-      scheduledToday,
-      overdueCalls: overdueCalls.length,
-    }
-  }, [calls])
+  // Formatar período para exibição
+  const periodText = useMemo(() => {
+    const startFormatted = format(periodRange.start, "d 'de' MMM", { locale: ptBR })
+    const endFormatted = format(periodRange.end, "d 'de' MMM yyyy", { locale: ptBR })
+    return `${startFormatted} a ${endFormatted}`
+  }, [periodRange])
 
   // Filtrar calls baseado nos filtros avançados
   const filteredCalls = useMemo(() => {
@@ -169,6 +146,48 @@ export default function SpecialistCallsPage() {
 
     return filtered
   }, [calls, advancedFilters])
+
+  // Estatísticas calculadas baseadas no período e filtros
+  const stats = useMemo(() => {
+    if (!calls) return null
+
+    // Se há filtro de data, usar filteredCalls diretamente
+    // Se não há filtro de data, aplicar filtro de período padrão (semana atual)
+    let callsToAnalyze: Call[]
+    if (advancedFilters.dateRange) {
+      // Já está filtrado por data em filteredCalls
+      callsToAnalyze = filteredCalls
+    } else {
+      // Aplicar filtro de período padrão (semana atual) em filteredCalls
+      callsToAnalyze = filteredCalls.filter(call => {
+        const callDate = new Date(call.scheduled_at)
+        return callDate >= periodRange.start && callDate <= periodRange.end
+      })
+    }
+
+    // Calcular estatísticas
+    const totalCalls = callsToAnalyze.length
+    const completedCalls = callsToAnalyze.filter(call => call.status === 'completed').length
+    const scheduledCalls = callsToAnalyze.filter(call => 
+      call.status === 'scheduled' || call.status === 'confirmed'
+    ).length
+    const cancelledCalls = callsToAnalyze.filter(call => call.status === 'cancelled').length
+
+    // Calcular porcentagens
+    const completedPercentage = totalCalls > 0 ? Math.round((completedCalls / totalCalls) * 100) : 0
+    const scheduledPercentage = totalCalls > 0 ? Math.round((scheduledCalls / totalCalls) * 100) : 0
+    const cancelledPercentage = totalCalls > 0 ? Math.round((cancelledCalls / totalCalls) * 100) : 0
+
+    return {
+      totalCalls,
+      completedCalls,
+      scheduledCalls,
+      cancelledCalls,
+      completedPercentage,
+      scheduledPercentage,
+      cancelledPercentage,
+    }
+  }, [calls, filteredCalls, periodRange, advancedFilters.dateRange])
 
   // Agrupar calls por data/status
   const groupedCalls = useMemo(() => {
@@ -275,32 +294,39 @@ export default function SpecialistCallsPage() {
         <div className="space-y-6">
           {/* Estatísticas */}
           {stats && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <StatCard
-                title="Calls Hoje"
-                value={`${stats.completedToday}/${stats.todayCalls}`}
-                icon={CalendarIcon}
-                description={`${stats.scheduledToday} pendentes`}
-              />
-              <StatCard
-                title="Esta Semana"
-                value={stats.weekCalls}
-                icon={Clock}
-                description="Total agendadas"
-              />
-              <StatCard
-                title="Pendentes"
-                value={stats.pendingCalls}
-                icon={AlertCircle}
-                description="Aguardando"
-              />
-              <StatCard
-                title="Atrasadas"
-                value={stats.overdueCalls}
-                icon={TrendingUp}
-                description="Precisam atenção"
-                className={stats.overdueCalls > 0 ? "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/10" : ""}
-              />
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <StatCard
+                  title="Total de Calls"
+                  value={stats.totalCalls}
+                  icon={Phone}
+                  description="Todas as calls"
+                />
+                <StatCard
+                  title="Calls Realizadas"
+                  value={stats.completedCalls}
+                  percentage={stats.completedPercentage}
+                  icon={CheckCircle2}
+                  description="Concluídas"
+                />
+                <StatCard
+                  title="Calls Agendadas"
+                  value={stats.scheduledCalls}
+                  percentage={stats.scheduledPercentage}
+                  icon={CalendarIcon}
+                  description="Pendentes"
+                />
+                <StatCard
+                  title="Calls Canceladas"
+                  value={stats.cancelledCalls}
+                  percentage={stats.cancelledPercentage}
+                  icon={XCircle}
+                  description="Canceladas"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Considerando o período de: {periodText}
+              </p>
             </div>
           )}
 
