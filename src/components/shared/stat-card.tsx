@@ -6,16 +6,18 @@ interface StatCardProps {
   title: string
   value: string | number
   icon: React.ComponentType<{ className?: string }>
+  description?: string
   trend?: {
     value: number
     isPositive: boolean
     label: string
   }
+  className?: string
 }
 
-export function StatCard({ title, value, icon: Icon, trend }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, description, trend, className }: StatCardProps) {
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {title}
@@ -24,6 +26,11 @@ export function StatCard({ title, value, icon: Icon, trend }: StatCardProps) {
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
+        {description && (
+          <p className="text-xs text-muted-foreground mt-1">
+            {description}
+          </p>
+        )}
         {trend && (
           <p
             className={cn(

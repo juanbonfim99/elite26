@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Subscription } from '@/types'
 
@@ -59,5 +59,57 @@ export function useSubscriptions(params?: UseSubscriptionsParams) {
     enabled: !!params?.clientId || !!params?.specialistId,
     staleTime: 0, // Sempre considerar stale para refetch imediato
     gcTime: 5 * 60 * 1000, // 5 minutos de cache
+  })
+}
+
+interface UpdateSubscriptionNotesParams {
+  subscriptionId: string
+  specialistNotes: string
+}
+
+/**
+ * Hook para atualizar as notas do especialista em uma subscription
+ */
+export function useUpdateSubscriptionNotes() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ subscriptionId, specialistNotes }: UpdateSubscriptionNotesParams) => {
+      console.log('📝 [useUpdateSubscriptionNotes] Updating specialist notes for subscription:', subscriptionId)
+
+      // Primeiro fazer o update
+      const { error: updateError } = await supabase
+        .from('subscriptions')
+        .update({ specialist_notes: specialistNotes.trim() || null })
+        .eq('id', subscriptionId)
+
+      if (updateError) {
+        console.error('❌ [useUpdateSubscriptionNotes] Update error:', updateError)
+        throw updateError
+      }
+
+      // Depois buscar a subscription atualizada
+      const { data, error: selectError } = await supabase
+        .from('subscriptions')
+        .select('id, specialist_notes, updated_at')
+        .eq('id', subscriptionId)
+        .single()
+
+      if (selectError) {
+        console.error('❌ [useUpdateSubscriptionNotes] Select error:', selectError)
+        throw selectError
+      }
+
+      console.log('✅ [useUpdateSubscriptionNotes] Notes updated successfully')
+      return data
+    },
+    onSuccess: () => {
+      console.log('🔄 [useUpdateSubscriptionNotes] Invalidating queries...')
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      console.log('✅ [useUpdateSubscriptionNotes] Queries invalidated')
+    },
+    onError: (error) => {
+      console.error('💥 [useUpdateSubscriptionNotes] Mutation error:', error)
+    },
   })
 }

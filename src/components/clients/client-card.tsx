@@ -3,7 +3,7 @@ import { ptBR } from 'date-fns/locale'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar } from '@/components/shared/avatar'
-import { Phone, Calendar, Star, ChevronRight, PhoneOff, CalendarX } from 'lucide-react'
+import { Phone, Calendar, Star, ChevronRight, PhoneOff, CalendarX, StickyNote } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Subscription, Call } from '@/types'
 
@@ -16,6 +16,7 @@ interface ClientCardProps {
     count: number
   }
   onClick: () => void
+  onNotesClick?: () => void
 }
 
 export function ClientCard({
@@ -24,6 +25,7 @@ export function ClientCard({
   nextCall,
   averageRating,
   onClick,
+  onNotesClick,
 }: ClientCardProps) {
   const client = subscription.client
   const product = subscription.product
@@ -63,8 +65,27 @@ export function ClientCard({
             </div>
           </div>
 
-          {/* Ícone de seta */}
-          <ChevronRight className="h-5 w-5 text-muted-foreground flex-shrink-0 ml-2" />
+          {/* Botões de ação */}
+          <div className="flex items-center gap-1 flex-shrink-0 ml-2">
+            {onNotesClick && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onNotesClick()
+                }}
+                className="p-1 rounded-md hover:bg-muted transition-colors"
+                title="Notas sobre o cliente"
+              >
+                <StickyNote className={cn(
+                  "h-4 w-4",
+                  subscription.specialist_notes
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                )} />
+              </button>
+            )}
+            <ChevronRight className="h-5 w-5 text-muted-foreground" />
+          </div>
         </div>
       </CardHeader>
 

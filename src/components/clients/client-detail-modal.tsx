@@ -32,6 +32,7 @@ interface ClientDetailModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onCallAction?: (action: string, callId: string) => void
+  onCallClick?: (call: Call) => void
 }
 
 export function ClientDetailModal({
@@ -40,6 +41,7 @@ export function ClientDetailModal({
   open,
   onOpenChange,
   onCallAction,
+  onCallClick,
 }: ClientDetailModalProps) {
   const client = subscription?.client
   const product = subscription?.product
@@ -237,6 +239,7 @@ export function ClientDetailModal({
                   call={call}
                   variant="specialist"
                   onAction={onCallAction}
+                  onClick={onCallClick ? () => onCallClick(call) : undefined}
                 />
               ))}
             </div>

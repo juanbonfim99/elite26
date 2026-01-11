@@ -22,7 +22,23 @@ export function useCalls(params?: UseCallsParams) {
       let query = supabase
         .from('calls')
         .select(`
-          *,
+          id,
+          subscription_id,
+          specialist_id,
+          participant_name,
+          participant_email,
+          is_client_participating,
+          scheduled_at,
+          google_event_id,
+          status,
+          topic,
+          client_notes,
+          specialist_notes,
+          created_at,
+          updated_at,
+          completed_at,
+          meet_link,
+          evaluation,
           subscription:subscription_id(
             id,
             total_calls,
@@ -64,7 +80,7 @@ export function useCalls(params?: UseCallsParams) {
       }
 
       if (error) throw error
-      
+
       return data as unknown as Call[]
     },
   })
@@ -479,6 +495,123 @@ export function useEvaluateCall() {
     },
     onError: (error) => {
       console.error('💥 onError:', error)
+    },
+  })
+}
+
+interface UpdateCallNotesParams {
+  callId: string
+  specialistNotes: string
+}
+
+/**
+ * Hook para atualizar as notas do especialista em uma call
+ */
+export function useUpdateCallNotes() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ callId, specialistNotes }: UpdateCallNotesParams) => {
+      console.log('📝 [useUpdateCallNotes] Updating specialist notes...', {
+        callId,
+        notesLength: specialistNotes.length
+      })
+
+      const { data, error } = await supabase
+        .from('calls')
+        .update({ specialist_notes: specialistNotes.trim() || null })
+        .eq('id', callId)
+        .select()
+        .single()
+
+      if (error) {
+        console.error('❌ [useUpdateCallNotes] Error:', error)
+        throw error
+      }
+
+      console.log('✅ [useUpdateCallNotes] Notes updated successfully')
+      return data
+    },
+    onSuccess: () => {
+      console.log('🔄 [useUpdateCallNotes] Invalidating queries...')
+      queryClient.invalidateQueries({ queryKey: ['calls'] })
+      console.log('✅ [useUpdateCallNotes] Queries invalidated')
+    },
+    onError: (error) => {
+      console.error('💥 [useUpdateCallNotes] Mutation error:', error)
+    },
+  })
+}
+
+interface CompleteCallParams {
+  callId: string
+}
+
+/**
+ * Hook para marcar uma call como concluída
+ */
+export function useCompleteCall() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ callId }: CompleteCallParams) => {
+      console.log('✅ [useCompleteCall] Marking call as completed...', { callId })
+
+      // Primeiro verificar se a call pode ser marcada como concluída
+      const { data: currentCall, error: fetchError } = await supabase
+        .from('calls')
+        .select('id, status, scheduled_at')
+        .eq('id', callId)
+        .single()
+
+      if (fetchError) {
+        console.error('❌ [useCompleteCall] Error fetching call:', fetchError)
+        throw fetchError
+      }
+
+      if (!currentCall) {
+        throw new Error('Call não encontrada')
+      }
+
+      if (currentCall.status === 'completed') {
+        throw new Error('Esta call já foi marcada como concluída')
+      }
+
+      if (currentCall.status !== 'scheduled' && currentCall.status !== 'confirmed') {
+        throw new Error('Esta call não pode ser marcada como concluída')
+      }
+
+      if (new Date(currentCall.scheduled_at) > new Date()) {
+        throw new Error('Esta call ainda não iniciou')
+      }
+
+      // Atualizar o status para completed e adicionar completed_at
+      const { data: call, error: updateError } = await supabase
+        .from('calls')
+        .update({
+          status: 'completed',
+          completed_at: new Date().toISOString(),
+        })
+        .eq('id', callId)
+        .select()
+        .single()
+
+      if (updateError) {
+        console.error('❌ [useCompleteCall] Error updating call:', updateError)
+        throw updateError
+      }
+
+      console.log('✅ [useCompleteCall] Call marked as completed successfully')
+      return call
+    },
+    onSuccess: () => {
+      console.log('🔄 [useCompleteCall] Invalidating queries...')
+      queryClient.invalidateQueries({ queryKey: ['calls'] })
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] })
+      console.log('✅ [useCompleteCall] Queries invalidated')
+    },
+    onError: (error) => {
+      console.error('💥 [useCompleteCall] Mutation error:', error)
     },
   })
 }

@@ -3,7 +3,7 @@ import { ptBR } from 'date-fns/locale'
 import { Card, CardHeader, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CallStatusBadge } from './call-status-badge'
-import { User, Briefcase, Building2, Clock, Calendar as CalendarIcon, Star, MoreVertical, Video, Package } from 'lucide-react'
+import { User, Briefcase, Building2, Clock, Calendar as CalendarIcon, Star, MoreVertical, Video, Package, StickyNote, CheckCircle } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,12 +17,16 @@ interface CallCardProps {
   call: Call
   variant: 'client' | 'specialist' | 'admin'
   onAction?: (action: string, callId: string) => void
+  onClick?: () => void
   callNumber?: number // Número da call na assinatura
 }
 
-export function CallCard({ call, variant, onAction, callNumber }: CallCardProps) {
+export function CallCard({ call, variant, onAction, onClick, callNumber }: CallCardProps) {
   const canCancel = call.status === 'scheduled' || call.status === 'confirmed'
   const canEvaluate = call.status === 'completed' && !call.evaluation && variant === 'client'
+  const canComplete = (call.status === 'scheduled' || call.status === 'confirmed') &&
+                     new Date(call.scheduled_at) <= new Date() &&
+                     variant === 'specialist'
   const isUpcoming = new Date(call.scheduled_at) > new Date()
   const hasMeetLink = call.meet_link && (call.status === 'scheduled' || call.status === 'confirmed')
   const productName = call.subscription?.product?.name || 'Produto'
@@ -37,7 +41,13 @@ export function CallCard({ call, variant, onAction, callNumber }: CallCardProps)
   }
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card
+      className={cn(
+        "hover:shadow-md transition-shadow",
+        onClick && "cursor-pointer hover:bg-muted/50"
+      )}
+      onClick={onClick}
+    >
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         {/* Status + Horário */}
         <div className="flex items-center gap-2 flex-wrap">
@@ -59,6 +69,16 @@ export function CallCard({ call, variant, onAction, callNumber }: CallCardProps)
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => handleAction('notes')}>
+                <StickyNote className="h-4 w-4 mr-2" />
+                {call.specialist_notes ? 'Editar Notas' : 'Adicionar Notas'}
+              </DropdownMenuItem>
+              {canComplete && (
+                <DropdownMenuItem onClick={() => handleAction('complete')}>
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Marcar como Concluída
+                </DropdownMenuItem>
+              )}
               {canCancel && (
                 <>
                   <DropdownMenuItem onClick={() => handleAction('reschedule')}>

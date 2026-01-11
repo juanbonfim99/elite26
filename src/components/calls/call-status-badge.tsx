@@ -18,7 +18,7 @@ const statusConfig: Record<CallStatus, { label: string; className: string }> = {
   },
   completed: {
     label: 'Concluída',
-    className: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
+    className: 'bg-green-800 text-white dark:bg-green-700 dark:text-white',
   },
   cancelled: {
     label: 'Cancelada',

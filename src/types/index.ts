@@ -45,6 +45,7 @@ export interface Subscription {
   status: SubscriptionStatus
   start_date: string
   end_date: string | null
+  specialist_notes: string | null
   created_at: string
   updated_at: string
   // Joined data
@@ -77,11 +78,9 @@ export interface Call {
 }
 
 export interface CallEvaluation {
-  id: string
-  call_id: string
   rating: number
   comment: string | null
-  created_at: string
+  evaluated_at: string
 }
 
 export interface SpecialistAvailability {

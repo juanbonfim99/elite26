@@ -27,7 +27,7 @@ const navigationByRole: Record<UserRole, NavItem[]> = {
   ],
   specialist: [
     { label: 'Dashboard', href: '/specialist', icon: LayoutDashboard },
-    { label: 'Calls Hoje', href: '/specialist/calls', icon: Calendar },
+    { label: 'Calls', href: '/specialist/calls', icon: Calendar },
     { label: 'Clientes', href: '/specialist/clients', icon: Users },
     { label: 'Avaliações', href: '/specialist/evaluations', icon: Star },
     { label: 'Meus Horários', href: '/specialist/availability', icon: CalendarClock },
